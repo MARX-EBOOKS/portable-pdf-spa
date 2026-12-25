@@ -12,7 +12,7 @@
       "title": "MEW Bd. 2",
       "shortTitle": "Band 2",
       "htmlRoot": "2",
-      "pdf": "../马恩全集德文/mew_band02.pdf",
+      "pdf": "../../马恩全集德文/mew_band02.pdf",
       "pagePattern": "^ME02-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -25,7 +25,7 @@
       "title": "MEW Bd. 3",
       "shortTitle": "Band 3",
       "htmlRoot": "3",
-      "pdf": "../马恩全集德文/mew_band03.pdf",
+      "pdf": "../../马恩全集德文/mew_band03.pdf",
       "pagePattern": "^ME03-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -38,7 +38,7 @@
       "title": "MEW Bd. 4",
       "shortTitle": "Band 4",
       "htmlRoot": "4",
-      "pdf": "../马恩全集德文/mew_band04.pdf",
+      "pdf": "../../马恩全集德文/mew_band04.pdf",
       "pagePattern": "^ME04-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -647,7 +647,7 @@
       "title": "MEW Bd. 5",
       "shortTitle": "Band 5",
       "htmlRoot": "5",
-      "pdf": "../马恩全集德文/mew_band05.pdf",
+      "pdf": "../../马恩全集德文/mew_band05.pdf",
       "pagePattern": "^ME05-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -1431,7 +1431,7 @@
       "title": "MEW Bd. 6",
       "shortTitle": "Band 6",
       "htmlRoot": "6",
-      "pdf": "../马恩全集德文/mew_band06.pdf",
+      "pdf": "../../马恩全集德文/mew_band06.pdf",
       "pagePattern": "^ME06-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -2115,7 +2115,7 @@
       "title": "MEW Bd. 7",
       "shortTitle": "Band 7",
       "htmlRoot": "7",
-      "pdf": "../马恩全集德文/mew_band07.pdf",
+      "pdf": "../../马恩全集德文/mew_band07.pdf",
       "pagePattern": "^ME07-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -2394,7 +2394,7 @@
       "title": "MEW Bd. 8",
       "shortTitle": "Band 8",
       "htmlRoot": "8",
-      "pdf": "../马恩全集德文/mew_band08.pdf",
+      "pdf": "../../马恩全集德文/mew_band08.pdf",
       "pagePattern": "^ME08-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -2848,7 +2848,7 @@
       "title": "MEW Bd. 16",
       "shortTitle": "Band 16",
       "htmlRoot": "16",
-      "pdf": "../马恩全集德文/mew_band16.pdf",
+      "pdf": "../../马恩全集德文/mew_band16.pdf",
       "pagePattern": "^ME16-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -3792,7 +3792,7 @@
       "title": "MEW Bd. 17",
       "shortTitle": "Band 17",
       "htmlRoot": "17",
-      "pdf": "../马恩全集德文/mew_band17.pdf",
+      "pdf": "../../马恩全集德文/mew_band17.pdf",
       "pagePattern": "^ME17-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -4746,7 +4746,7 @@
       "title": "MEW Bd. 18",
       "shortTitle": "Band 18",
       "htmlRoot": "18",
-      "pdf": "../马恩全集德文/mew_band18.pdf",
+      "pdf": "../../马恩全集德文/mew_band18.pdf",
       "pagePattern": "^ME18-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -5555,7 +5555,7 @@
       "title": "MEW Bd. 19",
       "shortTitle": "Band 19",
       "htmlRoot": "19",
-      "pdf": "../马恩全集德文/mew_band19.pdf",
+      "pdf": "../../马恩全集德文/mew_band19.pdf",
       "pagePattern": "^ME19-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -6114,7 +6114,7 @@
       "title": "MEW Bd. 20",
       "shortTitle": "Band 20",
       "htmlRoot": "20",
-      "pdf": "../马恩全集德文/mew_band20.pdf",
+      "pdf": "../../马恩全集德文/mew_band20.pdf",
       "pagePattern": "^ME20-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -6478,7 +6478,7 @@
       "title": "MEW Bd. 21",
       "shortTitle": "Band 21",
       "htmlRoot": "21",
-      "pdf": "../马恩全集德文/mew_band21.pdf",
+      "pdf": "../../马恩全集德文/mew_band21.pdf",
       "pagePattern": "^ME21-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -6792,7 +6792,7 @@
       "title": "MEW Bd. 22",
       "shortTitle": "Band 22",
       "htmlRoot": "22",
-      "pdf": "../马恩全集德文/mew_band22.pdf",
+      "pdf": "../../马恩全集德文/mew_band22.pdf",
       "pagePattern": "^ME22-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -7516,7 +7516,7 @@
       "title": "MEW Bd. 23",
       "shortTitle": "Band 23",
       "htmlRoot": "23",
-      "pdf": "../马恩全集德文/mew_band23.pdf",
+      "pdf": "../../马恩全集德文/mew_band23.pdf",
       "pagePattern": "^ME23-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -8165,7 +8165,7 @@
       "title": "MEW Bd. 24",
       "shortTitle": "Band 24",
       "htmlRoot": "24",
-      "pdf": "../马恩全集德文/mew_band24.pdf",
+      "pdf": "../../马恩全集德文/mew_band24.pdf",
       "pagePattern": "^ME24-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -8629,7 +8629,7 @@
       "title": "MEW Bd. 25",
       "shortTitle": "Band 25",
       "htmlRoot": "25",
-      "pdf": "../马恩全集德文/mew_band25.pdf",
+      "pdf": "../../马恩全集德文/mew_band25.pdf",
       "pagePattern": "^ME25-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9118,7 +9118,7 @@
       "title": "MEW Bd. 27",
       "shortTitle": "Band 27",
       "htmlRoot": "27",
-      "pdf": "../马恩全集德文/mew_band27.pdf",
+      "pdf": "../../马恩全集德文/mew_band27.pdf",
       "pagePattern": "^ME27-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9131,7 +9131,7 @@
       "title": "MEW Bd. 28",
       "shortTitle": "Band 28",
       "htmlRoot": "28",
-      "pdf": "../马恩全集德文/mew_band28.pdf",
+      "pdf": "../../马恩全集德文/mew_band28.pdf",
       "pagePattern": "^ME28-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9144,7 +9144,7 @@
       "title": "MEW Bd. 29",
       "shortTitle": "Band 29",
       "htmlRoot": "29",
-      "pdf": "../马恩全集德文/mew_band29.pdf",
+      "pdf": "../../马恩全集德文/mew_band29.pdf",
       "pagePattern": "^ME29-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9157,7 +9157,7 @@
       "title": "MEW Bd. 30",
       "shortTitle": "Band 30",
       "htmlRoot": "30",
-      "pdf": "../马恩全集德文/mew_band30.pdf",
+      "pdf": "../../马恩全集德文/mew_band30.pdf",
       "pagePattern": "^ME30-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9170,7 +9170,7 @@
       "title": "MEW Bd. 31",
       "shortTitle": "Band 31",
       "htmlRoot": "31",
-      "pdf": "../马恩全集德文/mew_band31.pdf",
+      "pdf": "../../马恩全集德文/mew_band31.pdf",
       "pagePattern": "^ME31-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9183,7 +9183,7 @@
       "title": "MEW Bd. 32",
       "shortTitle": "Band 32",
       "htmlRoot": "32",
-      "pdf": "../马恩全集德文/mew_band32.pdf",
+      "pdf": "../../马恩全集德文/mew_band32.pdf",
       "pagePattern": "^ME32-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9196,7 +9196,7 @@
       "title": "MEW Bd. 33",
       "shortTitle": "Band 33",
       "htmlRoot": "33",
-      "pdf": "../马恩全集德文/mew_band33.pdf",
+      "pdf": "../../马恩全集德文/mew_band33.pdf",
       "pagePattern": "^ME33-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9209,7 +9209,7 @@
       "title": "MEW Bd. 34",
       "shortTitle": "Band 34",
       "htmlRoot": "34",
-      "pdf": "../马恩全集德文/mew_band34.pdf",
+      "pdf": "../../马恩全集德文/mew_band34.pdf",
       "pagePattern": "^ME34-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9222,7 +9222,7 @@
       "title": "MEW Bd. 35",
       "shortTitle": "Band 35",
       "htmlRoot": "35",
-      "pdf": "../马恩全集德文/mew_band35.pdf",
+      "pdf": "../../马恩全集德文/mew_band35.pdf",
       "pagePattern": "^ME35-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9235,7 +9235,7 @@
       "title": "MEW Bd. 36",
       "shortTitle": "Band 36",
       "htmlRoot": "36",
-      "pdf": "../马恩全集德文/mew_band36.pdf",
+      "pdf": "../../马恩全集德文/mew_band36.pdf",
       "pagePattern": "^ME36-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9248,7 +9248,7 @@
       "title": "MEW Bd. 37",
       "shortTitle": "Band 37",
       "htmlRoot": "37",
-      "pdf": "../马恩全集德文/mew_band37.pdf",
+      "pdf": "../../马恩全集德文/mew_band37.pdf",
       "pagePattern": "^ME37-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9261,7 +9261,7 @@
       "title": "MEW Bd. 38",
       "shortTitle": "Band 38",
       "htmlRoot": "38",
-      "pdf": "../马恩全集德文/mew_band38.pdf",
+      "pdf": "../../马恩全集德文/mew_band38.pdf",
       "pagePattern": "^ME38-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9274,7 +9274,7 @@
       "title": "MEW Bd. 39",
       "shortTitle": "Band 39",
       "htmlRoot": "39",
-      "pdf": "../马恩全集德文/mew_band39.pdf",
+      "pdf": "../../马恩全集德文/mew_band39.pdf",
       "pagePattern": "^ME39-(?<page>[\\dIVXL]+)\\.html?$",
       "pageLabel": "{page}",
       "citation": {
@@ -9297,6 +9297,7 @@
     "diffHighlight": true,
     "sourceDiffHighlight": true,
     "selectionHighlight": true,
+    "allSelectionPopups": false,
     "italicDetection": true,
     "boldDetection": false
   }
