@@ -173,6 +173,8 @@ python -m http.server 8001 --directory dist --bind 127.0.0.1
 
 在 [静态预览](http://127.0.0.1:8001/) 检查。导出时可重复指定 --volume，省略则包含所有卷。**省略 --user 会导出所有作者，包括 local**。导出会重建本程序生成的 dist，请勿在其中保存源文件。
 
+Python 和 Node.js 共用 `vendor.json`。选中的卷册含 PDF（包括外链）且未禁用 PDF 时，导出 `vendor/pdfjs/`。高级静态站启用 Issue 编辑时才导出 `vendor/monaco/`，包含 HTML 编辑、内嵌 CSS 和 JavaScript 高亮所需的模块。升级依赖后需核对清单和 Worker 加载。Cloudflare Pages 可直接发布新生成的 `dist/`，无需上传 `node_modules/`。
+
 把 `dist/` 的内容连同 `.nojekyll` 发布到独立的 GitHub Pages 发布分支根目录，或直接用静态托管平台发布 dist 目录。支持仓库子路径。只发布有权公开的书籍和笔记。静态页面保留批注阅读、PDF 定位与互选，没有写入入口。生成的页表、作者索引和 PDF.js 资源不需要合回源码分支。
 ## 禁用 PDF 对照
 

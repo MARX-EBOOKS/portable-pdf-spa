@@ -567,7 +567,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
       if (["/api/tree", "/api/events", "/api/file", "/api/save", "/api/create"].includes(url.pathname)
         || url.pathname.startsWith("/raw/")) return await editorApi(req, res, url);
       if (url.pathname.startsWith("/vendor/pdfjs/")) return await serveAsset(res, url.pathname.slice("/vendor/pdfjs/".length), PDFJS);
-      if (url.pathname.startsWith("/monaco/")) return await serveAsset(res, url.pathname.slice("/monaco/".length), MONACO);
+      if (url.pathname.startsWith("/vendor/monaco/")) return await serveAsset(res, url.pathname.slice("/vendor/monaco/".length), MONACO);
       return await serveAsset(res, `.${url.pathname === "/" ? "/reader.html" : url.pathname}`, PUBLIC);
     } catch (error) {
       return reply(res, 400, { error: error.message });

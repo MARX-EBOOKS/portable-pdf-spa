@@ -76,15 +76,26 @@ if (issueUrl !== undefined) {
 if (args["no-issue"]) delete settings.issueUrl;
 settings.disablePdf = args["no-pdf"] === true || (readPreferences()?.disablePdf ?? settings.disablePdf) === true;
 const files = new Map();
-const pdfjs = "node_modules/pdfjs-dist/";
+const vendor = JSON.parse(fs.readFileSync(local("vendor.json"), "utf8"));
+
+function addVendor(name) {
+  const spec = vendor[name], pkg = spec.package;
+  const base = local("node_modules/" + pkg);
+  for (const pattern of spec.files.concat(spec[args.export ? "static" : "local"] ?? [])) {
+    const matches = fs.globSync(pattern, { cwd: base, withFileTypes: true }).filter(file => file.isFile());
+    if (!matches.length) throw Error(pkg + "/" + pattern + ": run npm install --omit=optional");
+    for (const entry of matches) {
+      const file = local(path.join(entry.parentPath, entry.name));
+      add(file, base, "vendor/" + name + "/" + relative(file, base).replace(/\.mjs$/, ".js"));
+    }
+  }
+}
 
 function add(name, base = root, alias) {
   const file = alias ? name : local(name, base);
-  const src = alias ?? relative(file, base);
-  if (inside(notes, file) || src.startsWith("notes/") || src === "mew-reader.json")
-    throw Error("书籍资源与笔记或配置重叠 " + src);
-  const url = src.startsWith(pdfjs)
-    ? src.replace(pdfjs, "vendor/pdfjs/").replace(/\.mjs$/, ".js") : src;
+  const url = alias ?? relative(file, base);
+  if (inside(notes, file) || url.startsWith("notes/") || url === "mew-reader.json")
+    throw Error("书籍资源与笔记或配置重叠 " + url);
   if (files.has(url) && files.get(url) !== file) throw Error("资源重名 " + url);
   files.set(url, file);
   return url;
@@ -117,12 +128,6 @@ function addFolder(name, base = root, pages, pattern) {
 ["index.html", "book/index.html", "book/default.css", "base.css", "reader.css", "home.js", "i18n.js", "reader-app.js",
   "reader-ui.js", "document.js", "notes.js", "pdfdiff/pdf-selection-diff.js", "pdfdiff/pdf-connection.js",
   "pdfdiff/pdf-review-provider.js"].forEach(name => add(name));
-add(pdfjs + "LICENSE");
-add(pdfjs + "web/pdf_viewer.css");
-if (!settings.disablePdf) {
-  for (const file of ["build/pdf.mjs", "build/pdf.worker.mjs", "web/pdf_viewer.mjs"]) add(pdfjs + file);
-  for (const dir of ["web/images", "cmaps", "standard_fonts", "wasm", "iccs"]) addFolder(pdfjs + dir);
-}
 const books = new Map();
 const selected = new Set();
 for (const entry of config.volumes ?? [config]) {
@@ -161,6 +166,8 @@ for (const entry of config.volumes ?? [config]) {
 }
 if (!selected.size || args.volume.some(id => !selected.has(id))) throw Error("未找到指定卷册");
 if (!books.size) throw Error("未找到对应的 PDF 文件");
+
+if ([...books.values()].some(book => book.pdf)) addVendor("pdfjs");
 
 function manifest() {
   const owners = fs.existsSync(notes) ? fs.readdirSync(notes)
@@ -298,7 +305,7 @@ async function handle(req, res, editor) {
 
 export async function start(advanced) {
   const host = args.host || process.env.HOST || (advanced ? "127.0.0.1" : "0.0.0.0");
-  const editor = await advanced?.({ exporting: args.export, settings, books, bookRoot, add, addFolder, local });
+  const editor = await advanced?.({ exporting: args.export, settings, books, bookRoot, add, addVendor, local });
   if (args.export) return exportSite();
   createServer((req, res) => {
     handle(req, res, editor).catch(error => {

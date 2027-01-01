@@ -1,0 +1,23 @@
+{
+  "pdfjs": {
+    "package": "pdfjs-dist",
+    "files": [
+      "LICENSE", "build/pdf.mjs", "build/pdf.worker.mjs", "web/pdf_viewer.mjs", "web/pdf_viewer.css",
+      "web/images/loading-icon.gif", "web/images/annotation-*.svg", "cmaps/*", "standard_fonts/*",
+      "wasm/LICENSE*", "wasm/jbig2*", "wasm/openjpeg*", "wasm/qcms_bg.wasm"
+    ]
+  },
+  "monaco": {
+    "package": "monaco-editor",
+    "files": ["LICENSE", "ThirdPartyNotices.txt", "esm/vs/base/browser/ui/codicons/codicon/codicon.ttf"],
+    "local": ["min/**/*"],
+    "static": [
+      "min/vs/loader.js", "min/vs/nls.messages-loader.js", "min/vs/editor/editor.main.*",
+      "min/vs/basic-languages/monaco.contribution.js", "min/vs/monaco.contribution-*.js",
+      "min/vs/*.worker-*.js", "min/vs/index-*.js", "min/vs/editor-*.js", "min/vs/toggleHighContrast-*.js",
+      "min/vs/css-*.js", "min/vs/javascript-*.js", "min/vs/typescript-*.js",
+      "min/vs/html-*.js", "min/vs/htmlMode-*.js", "min/vs/workers-*.js", "min/vs/lspLanguageFeatures-*.js",
+      "min/vs/assets/editor.worker-*.js", "min/vs/assets/html.worker-*.js"
+    ]
+  }
+}

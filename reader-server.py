@@ -486,7 +486,7 @@ def create_app(library, legacy=False, lang=None):
             html = (public / 'reader.html').read_bytes().decode('utf-8')
             return reply(200, html.replace('<body>', '<body class="reader-only">') if mode == 'reader' else html, MIME['.html'])
         root, relative = public, path.lstrip('/') or 'reader.html'
-        for prefix, directory in (('/vendor/pdfjs/', HERE / 'node_modules/pdfjs-dist'), ('/monaco/', monaco)):
+        for prefix, directory in (('/vendor/pdfjs/', HERE / 'node_modules/pdfjs-dist'), ('/vendor/monaco/', monaco)):
             if path.startswith(prefix):
                 root, relative = directory, path[len(prefix):]
                 break

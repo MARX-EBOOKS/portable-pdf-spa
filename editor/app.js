@@ -531,6 +531,6 @@ ui.tree.configure({
   activePath: () => state.path
 });
 ui.tree.refresh();
-core.loadMonaco(new URL('../node_modules/monaco-editor/min/vs', location.href).href).then(initMonaco, error => {
+core.loadMonaco().then(initMonaco, error => {
   ui.showMonacoError(error);
 });

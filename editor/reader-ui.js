@@ -526,6 +526,14 @@
   async function ensurePdfRuntime() {
     if (pdfRuntimePromise) return pdfRuntimePromise;
     pdfRuntimePromise = (async () => {
+      const style = document.createElement("link");
+      style.rel = "stylesheet";
+      style.href = pdfAssets + "web/pdf_viewer.css";
+      await new Promise((resolve, reject) => {
+        style.onload = resolve;
+        style.onerror = () => { style.remove(); reject(new Error(style.href)); };
+        document.head.prepend(style);
+      });
       const pdfjs = await import(pdfAssets + "build/pdf.js"); globalThis.pdfjsLib = pdfjs;
       const viewerModule = await import(pdfAssets + "web/pdf_viewer.js"); pdfjs.GlobalWorkerOptions.workerSrc = pdfAssets + "build/pdf.worker.js";
       pdfRenderingStates = viewerModule.RenderingStates;
@@ -580,6 +588,7 @@
   async function setPdf(options) {
     if (window.MewIssueReader) body.classList.toggle("no-pdf", !options.url);
     pendingPdfOptions = options;
+    if (!options.url && !pdfViewer) return;
     const pdfjs = await ensurePdfRuntime();
     if (options !== pendingPdfOptions) return;
     const url = options.url || "";

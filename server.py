@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-PDFJS = "node_modules/pdfjs-dist"
+VENDOR = json.loads((ROOT / "vendor.json").read_text(encoding="utf-8"))
 APP = ("index.html", "book/index.html", "book/default.css", "base.css", "reader.css", "home.js", "i18n.js",
        "reader-app.js", "reader-ui.js", "document.js", "notes.js",
        "pdfdiff/pdf-selection-diff.js", "pdfdiff/pdf-connection.js", "pdfdiff/pdf-review-provider.js")
@@ -85,21 +85,24 @@ def manifest(books, settings, title, user, include=None, files=None):
     return json.dumps(data, ensure_ascii=False, indent=2 if user is None else None).encode()
 
 
-def assets(disable_pdf):
-    yield from APP
-    if disable_pdf:
-        return
-    yield f"{PDFJS}/LICENSE"
-    yield f"{PDFJS}/web/pdf_viewer.css"
-    for name in ("build/pdf.mjs", "build/pdf.worker.mjs", "web/pdf_viewer.mjs"):
-        yield f"{PDFJS}/{name}"
-    for folder in ("web/images", "cmaps", "standard_fonts", "wasm", "iccs"):
-        for file in local(f"{PDFJS}/{folder}").rglob("*"):
-            if file.is_file():
-                yield file.relative_to(ROOT).as_posix()
+def add_vendor(files, name, exporting):
+    spec = VENDOR[name]
+    package = spec["package"]
+    root = local("node_modules/" + package)
+    for pattern in spec["files"] + spec.get("static" if exporting else "local", []):
+        matches = [file for file in root.glob(pattern) if file.is_file()]
+        if not matches:
+            raise FileNotFoundError(f"{package}/{pattern}: run npm install --omit=optional")
+        for file in matches:
+            url = f"vendor/{name}/" + file.relative_to(root).as_posix().replace(".mjs", ".js")
+            if files.setdefault(url, file) != file:
+                raise ValueError(f"资源重名 {url}")
+
 
 def resources(books, *, exporting=False, disable_pdf=False):
-    files = {public_name(name): local(name) for name in assets(disable_pdf)}
+    files = {name: local(name) for name in APP}
+    if not disable_pdf and any(book.get("pdf") for book in books.values()):
+        add_vendor(files, "pdfjs", exporting)
     source_type = re.compile(r"\.(html?|css|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf|mp3|mp4|webm|ogg)", re.I)
 
     def add(name, url=None):
@@ -159,12 +162,6 @@ def resources(books, *, exporting=False, disable_pdf=False):
                 if file.is_file() and not (disable_pdf and file.suffix.lower() == ".pdf"):
                     add(file)
     return files
-
-
-def public_name(name):
-    if name.startswith(PDFJS + "/"):
-        return name.replace(PDFJS, "vendor/pdfjs", 1).replace(".mjs", ".js")
-    return name
 
 
 def export(books, files, settings, title, include):

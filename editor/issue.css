@@ -6,9 +6,13 @@ dialog p { overflow-wrap: anywhere; }
 .issueDialog textarea { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 8px; }
 .issueDialog .dialogActions { flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .issueDialog a { color: var(--tag); }
-#issueFiles { max-height: 16vh; overflow: auto; margin-bottom: 10px; }
-#issueFiles label { display: block; overflow-wrap: anywhere; padding: 3px; cursor: pointer; }
-#issueFiles label:hover { background: var(--hover); }
+#issueFiles { max-height: 24vh; overflow: auto; margin-bottom: 10px; }
+#issueFiles div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 4px; }
+#issueFiles div div { grid-column: 2; }
+#issueFiles button { width: 100%; text-align: left; padding: 4px; background: transparent; color: inherit; border: 0; overflow-wrap: anywhere; cursor: pointer; }
+#issueFiles button:hover { background: var(--hover); }
+#issueFiles pre { margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#issueFiles ins { color: var(--tag); }
 #issuePreview { height: 32vh; }
 #issueDiscard { margin-right: auto; }
 #issueOpen:not([href]) { color: var(--muted); }

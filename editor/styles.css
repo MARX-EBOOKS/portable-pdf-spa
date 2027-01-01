@@ -39,7 +39,7 @@ aside { display: flex; flex-direction: column; gap: 8px; padding: 10px; backgrou
 .treeActions button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--ink); }
 .treeActions button[hidden] { display: none; }
 .treeActions button:hover { background: var(--hover); }
-@font-face { font-family: "Explorer Codicons"; src: url("../node_modules/monaco-editor/esm/vs/base/browser/ui/codicons/codicon/codicon.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Explorer Codicons"; src: url("../vendor/monaco/esm/vs/base/browser/ui/codicons/codicon/codicon.ttf") format("truetype"); font-display: block; }
 .explorerIcon { font: 16px/1 "Explorer Codicons"; }
 .iconNewFile::before { content: "\ea7f"; }
 .iconRefresh::before { content: "\eb37"; }

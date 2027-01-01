@@ -709,9 +709,9 @@
   }
   const footer = typeof document !== 'undefined' ? mountFooter() : null;
 
-  function loadMonaco(path = "/monaco/min/vs") {
+  function loadMonaco() {
     if (typeof require !== "function") return Promise.reject(new Error(t`Monaco 加载器未载入`));
-    require.config({ paths: { vs: path } });
+    require.config({ paths: { vs: new URL("../vendor/monaco/min/vs", location.href).href } });
     return new Promise((resolve, reject) => require(["vs/editor/editor.main"], resolve, reject));
   }
 

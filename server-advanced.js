@@ -1,7 +1,7 @@
 import path from "node:path";
 import { start } from "./server.js";
 
-await start(async ({ exporting, settings, books, bookRoot, add, addFolder, local }) => {
+await start(async ({ exporting, settings, books, bookRoot, add, addVendor, local }) => {
   if (exporting && !settings.issueUrl) return;
   settings.advanced = exporting ? "issue" : "edit";
   for (const name of ["index.html", "app.js", "library.js", "reader.html", "reader-app.js", "reader-ui.js",
@@ -9,10 +9,7 @@ await start(async ({ exporting, settings, books, bookRoot, add, addFolder, local
     "i18n.js", "styles.css", "ui.js", "tag-panel.js", "mewde.css", "titlebar-test.js", "titlebar-test-editor.json"])
     add("editor/" + name);
   for (const name of ["pdf-selection.js", "replacement-review.js", "replacement-review.css"]) add("pdfdiff/" + name);
-  addFolder("node_modules/monaco-editor/min");
-  add("node_modules/monaco-editor/esm/vs/base/browser/ui/codicons/codicon/codicon.ttf");
-  add("node_modules/monaco-editor/LICENSE");
-  add("node_modules/monaco-editor/ThirdPartyNotices.txt");
+  addVendor("monaco");
   const relative = path.relative(import.meta.dirname, bookRoot);
   settings.issueRoot ??= relative.startsWith("..") || path.isAbsolute(relative) ? "" : relative.split(path.sep).join("/");
   if (exporting) return;
