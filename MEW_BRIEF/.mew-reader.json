@@ -2111,6 +2111,285 @@
       ]
     },
     {
+      "id": "7",
+      "title": "MEW Bd. 7",
+      "shortTitle": "Band 7",
+      "htmlRoot": "7",
+      "pdf": "https://marx-wirklich-studieren.net/wp-content/uploads/2012/11/mew_band07.pdf",
+      "pagePattern": "^ME07-(?<page>[\\dIVXL]+)\\.html?$",
+      "pageLabel": "{page}",
+      "citation": {
+        "year": 1982
+      },
+      "toc": [
+        {
+          "title": "Karl Marx/Friedrich Engels Ankündigung der „Neuen Rheinischen Zeitung. Politisch-ökonomische Revue“",
+          "level": 1,
+          "page": 5
+        },
+        {
+          "title": "Friedrich Engels Die deutschen Sozial-Demokraten und die „Times“",
+          "level": 1,
+          "page": 7
+        },
+        {
+          "title": "Karl Marx Die Klassenkämpfe in Frankreich 1848 bis 1850",
+          "level": 1,
+          "page": 9
+        },
+        {
+          "title": "I Die Juniniederlage 1848",
+          "level": 2,
+          "page": 12
+        },
+        {
+          "title": "II Der 13. Juni 1849",
+          "level": 2,
+          "page": 35
+        },
+        {
+          "title": "III Folgen des 13. Juni 1849",
+          "level": 2,
+          "page": 64
+        },
+        {
+          "title": "IV Die Abschaffung des allgemeinen Stimmrechts 1850",
+          "level": 2,
+          "page": 95
+        },
+        {
+          "title": "Friedrich Engels Die deutsche Reichsverfassungskampagne",
+          "level": 1,
+          "page": 109
+        },
+        {
+          "title": "I Rheinpreußen",
+          "level": 2,
+          "page": 115
+        },
+        {
+          "title": "II Karlsruhe",
+          "level": 2,
+          "page": 133
+        },
+        {
+          "title": "III Die Pfalz",
+          "level": 2,
+          "page": 146
+        },
+        {
+          "title": "IV Für Republik zu sterben!",
+          "level": 2,
+          "page": 162
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Rezensionen aus der „Neuen Rheinischen Zeitung. Politisch-ökonomische Revue“. Zweites Heft, Februar 1850",
+          "level": 1,
+          "page": 198
+        },
+        {
+          "title": "I G.Fr. Daumer, „Die Religion des neuen Weltalters. Versuch einer combinatorisch-aphoristischen Grundlegung“",
+          "level": 2,
+          "page": 198
+        },
+        {
+          "title": "II Ludwig Simon von Trier, „Ein Wort des Rechts für alle Reichsverfassungskämpfer an die deutschen Geschworenen“",
+          "level": 2,
+          "page": 203
+        },
+        {
+          "title": "III Guizot, „Pourquoi la révolution d’Angleterre a-t-elle réussi? Discours sur l’histoire de la révolution d’Angleterre“",
+          "level": 2,
+          "page": 207
+        },
+        {
+          "title": "Marx Karl/Friedrich Engels Revue, Januar/Februar 1850",
+          "level": 1,
+          "page": 213
+        },
+        {
+          "title": "Friedrich Engels Die Zehnstundenfrage",
+          "level": 1,
+          "page": 226
+        },
+        {
+          "title": "Friedrich Engels Die englische Zehnstundenbill",
+          "level": 1,
+          "page": 233
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Ansprache der Zentralbehörde an den Bund vom März 1850",
+          "level": 1,
+          "page": 244
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Rezensionen aus der „Neuen Rheinischen Zeitung. Politisch-ökonomische Revue“. Viertes Heft, April 1850",
+          "level": 1,
+          "page": 255
+        },
+        {
+          "title": "I „Latter-Day Pamphlets“, edited by Thomas Carlyle – Nr. I. „The Present Time“, Nr. II „Model Prisons“",
+          "level": 2,
+          "page": 255
+        },
+        {
+          "title": "II „Les Conspirateurs“, par A. Chenu, ex-capitaine des gardes du citoyen Caussidière – Les sociétés secrètes; La préfecture de police sous Caussidière; Les corps-francs –. „La naissance de la République en Février 1848“, par Lucien de la Hodde",
+          "level": 2,
+          "page": 266
+        },
+        {
+          "title": "III „Le socialisme et l’impôt“, par Émile de Girardin",
+          "level": 2,
+          "page": 280
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Revue, März/April 1850",
+          "level": 1,
+          "page": 292
+        },
+        {
+          "title": "Karl Marx Louis-Napoleon und Fould",
+          "level": 1,
+          "page": 296
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Gottfried Kinkel",
+          "level": 1,
+          "page": 299
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Erklärung",
+          "level": 1,
+          "page": 302
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Brief an den Redakteur der „Times“",
+          "level": 1,
+          "page": 305
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Ansprache der Zentralbehörde an den Bund vom Juni 1850",
+          "level": 1,
+          "page": 306
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Die preußischen Flüchtlinge",
+          "level": 1,
+          "page": 313
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Begleitbrief zum Artikel „Preußische Spione in London“",
+          "level": 1,
+          "page": 315
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Preußische Spione in London",
+          "level": 1,
+          "page": 316
+        },
+        {
+          "title": "Karl Marx Brief an den Redakteur des „Globe“",
+          "level": 1,
+          "page": 320
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Erklärung",
+          "level": 1,
+          "page": 323
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels An die Redaktion der „Weser-Zeitung“",
+          "level": 1,
+          "page": 325
+        },
+        {
+          "title": "Friedrich Engels Der deutsche Bauernkrieg",
+          "level": 1,
+          "page": 327
+        },
+        {
+          "title": "I Die ökonomische Lage und der soziale Schichtenbau Deutschlands",
+          "level": 2,
+          "page": 330
+        },
+        {
+          "title": "II Die großen oppositionellen Gruppierungen und ihre Ideologien – Luther und Münzer",
+          "level": 2,
+          "page": 342
+        },
+        {
+          "title": "III Vorläufer des großen Bauernkriegs zwischen 1476 und 1517",
+          "level": 2,
+          "page": 359
+        },
+        {
+          "title": "IV Der Adelsaufstand",
+          "level": 2,
+          "page": 372
+        },
+        {
+          "title": "V Der schwäbisch-fränkische Bauernkrieg",
+          "level": 2,
+          "page": 377
+        },
+        {
+          "title": "VI Der thüringische, elsässische und österreichische Bauernkrieg",
+          "level": 2,
+          "page": 400
+        },
+        {
+          "title": "VII Die Folgen des Bauernkriegs",
+          "level": 2,
+          "page": 409
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Erklärung über den Austritt aus dem Deutschen Bildungsverein für Arbeiter in London",
+          "level": 1,
+          "page": 414
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Brief an Adam, Barthélemy und Vidil",
+          "level": 1,
+          "page": 415
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Redaktionelle Anmerkung zu dem Artikel „Die Schneiderei in London oder der Kampf des großen und des kleinen Capitals“ von J.G.Eccarius",
+          "level": 1,
+          "page": 416
+        },
+        {
+          "title": "Friedrich Engels Über die Losung der Abschaffung des Staates und die deutschen „Freunde der Anarchie“",
+          "level": 1,
+          "page": 417
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Revue, Mai bis Oktober 1850",
+          "level": 1,
+          "page": 421
+        },
+        {
+          "title": "Karl Marx/Friedrich Engels Erklärung gegen Arnold Ruge",
+          "level": 1,
+          "page": 464
+        },
+        {
+          "title": "Friedrich Engels Brief an den Redakteur der „Times“",
+          "level": 1,
+          "page": 466
+        },
+        {
+          "title": "Friedrich Engels Bedingungen und Aussichten eines Krieges der Heiligen Allianz gegen ein revolutionäres Frankreich im Jahre 1852",
+          "level": 1,
+          "page": 468
+        },
+        {
+          "title": "Karl Marx Die Konstitution der Französischen Republik, angenommen am 4. November 1848",
+          "level": 1,
+          "page": 494
+        }
+      ]
+    },
+    {
       "id": "8",
       "title": "MEW Bd. 8",
       "shortTitle": "Band 8",

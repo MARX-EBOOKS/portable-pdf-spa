@@ -171,7 +171,7 @@ python server.py --export --user alice --volume 6
 python -m http.server 8001 --directory dist --bind 127.0.0.1
 ```
 
-在 [静态预览](http://127.0.0.1:8001/) 检查。导出时可重复指定 --volume，省略则包含所有卷。**省略 --user 会导出所有作者，包括 local**。导出会重建本程序生成的 dist，请勿在其中保存源文件。
+在 [静态预览](http://127.0.0.1:8001/) 检查。导出时可重复指定 --volume，省略时，后端逐卷检查配置中的 `htmlRoot`，只导出直属文件中有正文匹配 `pagePattern` 的卷。目录缺失、为空或只有附件时自动跳过。**省略 --user 会导出所有作者，包括 local**。导出会重建本程序生成的 dist，请勿在其中保存源文件。
 
 Python 和 Node.js 共用 `vendor.json`。选中的卷册含 PDF（包括外链）且未禁用 PDF 时，导出 `vendor/pdfjs/`。高级静态站启用 Issue 编辑时才导出 `vendor/monaco/`，包含 HTML 编辑、内嵌 CSS 和 JavaScript 高亮所需的模块。升级依赖后需核对清单和 Worker 加载。Cloudflare Pages 可直接发布新生成的 `dist/`，无需上传 `node_modules/`。
 
@@ -217,7 +217,7 @@ node server.js --export --user alice --volume 6
 python -m http.server 8001 --directory dist --bind 127.0.0.1
 ```
 
-Open the [static preview](http://127.0.0.1:8001/). You can repeat `--volume` to include several volumes or omit it to include them all. **Omitting `--user` exports every author’s notes, including `local`.** Export regenerates `dist/`. Keep source files outside it. HTTP/HTTPS URLs in `pdf` are preserved when serving and exporting. Browsers fetch them directly, so cross-origin hosts must allow CORS. Put any external local PDFs inside the configuration directory before exporting and update their paths. Publish `dist/` with its `.nojekyll` file to GitHub Pages or another static host. The exported site supports reading annotations and locating corresponding passages in the PDF.
+Open the [static preview](http://127.0.0.1:8001/). You can repeat `--volume` to include several volumes or omit it to include only volumes with files matching `pagePattern` directly under their configured `htmlRoot`. **Omitting `--user` exports every author’s notes, including `local`.** Export regenerates `dist/`. Keep source files outside it. HTTP/HTTPS URLs in `pdf` are preserved when serving and exporting. Browsers fetch them directly, so cross-origin hosts must allow CORS. Put any external local PDFs inside the configuration directory before exporting and update their paths. Publish `dist/` with its `.nojekyll` file to GitHub Pages or another static host. The exported site supports reading annotations and locating corresponding passages in the PDF.
 
 Use `--no-pdf` when starting either server or exporting, or set `"disablePdf": true` under `settings`, to hide PDF comparison and exclude the PDFs from serving or export.
 
@@ -264,7 +264,7 @@ node server.js --export --user alice --volume 6
 python -m http.server 8001 --directory dist --bind 127.0.0.1
 ```
 
-Öffnen Sie die [statische Vorschau](http://127.0.0.1:8001/). Geben Sie `--volume` mehrmals an, um mehrere Bände auszuwählen. Ohne diese Option werden alle Bände exportiert. **Ohne `--user` werden sämtliche Notizen exportiert, einschließlich `local`.** Der Export erstellt `dist/` neu. Bewahren Sie Quelldateien außerhalb dieses Verzeichnisses auf. HTTP/HTTPS-URLs in `pdf` bleiben beim lokalen Betrieb und beim Export erhalten. Der Browser lädt sie direkt. Bei unterschiedlichen Ursprüngen muss der PDF-Server CORS erlauben. Legen Sie externe lokale PDFs vor dem Export im Konfigurationsverzeichnis oder einem seiner Unterverzeichnisse ab und passen Sie die Pfade an. Veröffentlichen Sie `dist/` einschließlich `.nojekyll` auf GitHub Pages oder bei einem anderen Anbieter für statisches Hosting. Auf der exportierten Website können Sie Anmerkungen lesen und passende Textstellen im PDF finden.
+Öffnen Sie die [statische Vorschau](http://127.0.0.1:8001/). Geben Sie `--volume` mehrmals an, um mehrere Bände auszuwählen. Ohne diese Option werden nur Bände exportiert, bei denen direkt im konfigurierten `htmlRoot` mindestens eine Datei zu `pagePattern` passt. **Ohne `--user` werden sämtliche Notizen exportiert, einschließlich `local`.** Der Export erstellt `dist/` neu. Bewahren Sie Quelldateien außerhalb dieses Verzeichnisses auf. HTTP/HTTPS-URLs in `pdf` bleiben beim lokalen Betrieb und beim Export erhalten. Der Browser lädt sie direkt. Bei unterschiedlichen Ursprüngen muss der PDF-Server CORS erlauben. Legen Sie externe lokale PDFs vor dem Export im Konfigurationsverzeichnis oder einem seiner Unterverzeichnisse ab und passen Sie die Pfade an. Veröffentlichen Sie `dist/` einschließlich `.nojekyll` auf GitHub Pages oder bei einem anderen Anbieter für statisches Hosting. Auf der exportierten Website können Sie Anmerkungen lesen und passende Textstellen im PDF finden.
 
 Mit `--no-pdf` beim lokalen Start oder Export oder mit `"disablePdf": true` unter `settings` blenden Sie die PDF-Ansicht aus. Die PDF-Dateien werden dann weder über den Server bereitgestellt noch exportiert.
 

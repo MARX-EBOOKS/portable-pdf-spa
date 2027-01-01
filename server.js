@@ -104,7 +104,10 @@ function add(name, base = root, alias) {
 function addFolder(name, base = root, pages, pattern) {
   const dir = local(name, base);
   if (dir === base && !pages) throw Error("资源目录不能是项目根目录");
-  for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+  if (pattern && !fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) return;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  if (pattern && !entries.some(item => item.isFile() && pattern.test(item.name))) return;
+  for (const item of entries) {
     const file = path.join(dir, item.name);
     const match = pattern?.exec(item.name);
     if (match && item.isFile()) {
@@ -140,8 +143,11 @@ for (const entry of config.volumes ?? [config]) {
   if (pdf && !args.export && !fs.statSync(pdf, { throwIfNoEntry: false })?.isFile()) continue;
   const pattern = new RegExp("^(?:" + entry.pagePattern + ")$");
   const pages = {};
-  addFolder(entry.htmlRoot, bookRoot, pages, pattern);
-  if (!Object.keys(pages).length) throw Error("没有匹配的正文 " + entry.htmlRoot);
+  if (entry.htmlRoot?.trim()) addFolder(entry.htmlRoot, bookRoot, pages, pattern);
+  if (!Object.keys(pages).length) {
+    if (args.volume.length) throw Error(`卷 ${id} 没有匹配的正文 ${entry.htmlRoot}`);
+    continue;
+  }
   const book = { ...entry, id, files: pages, shortTitle: entry.shortTitle ?? entry.title };
   book.lang ??= config.lang;
   if (book.css === undefined) book.css = config.css;
@@ -165,7 +171,7 @@ for (const entry of config.volumes ?? [config]) {
   books.set(id, book);
 }
 if (!selected.size || args.volume.some(id => !selected.has(id))) throw Error("未找到指定卷册");
-if (!books.size) throw Error("未找到对应的 PDF 文件");
+if (!books.size) throw Error("未找到有匹配正文的卷册或缺少对应的 PDF 文件");
 
 if ([...books.values()].some(book => book.pdf)) addVendor("pdfjs");
 

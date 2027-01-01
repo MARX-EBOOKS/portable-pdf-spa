@@ -31,15 +31,30 @@ def identifier(value):
     return str(value)
 
 
+def page_pattern(book):
+    return re.compile(book["pagePattern"].replace("(?<page>", "(?P<page>"))
+
+
 def catalog(selected, config_path=ROOT / "mew-reader.json"):
     config = json.loads(config_path.read_text("utf-8-sig"))
+    base = config_path.parent.resolve()
+    seen = set()
     books = {}
     for entry in config.get("volumes", [config]):
         key = identifier(entry.get("id", "1"))
         if selected and key not in selected:
             continue
-        if key in books:
+        if key in seen:
             raise ValueError(f"重复卷号 {key}")
+        seen.add(key)
+        name = entry.get("htmlRoot")
+        root = local(name, base) if name and name.strip() else None
+        pattern = page_pattern(entry)
+        if not root or not root.is_dir() or not any(
+                pattern.fullmatch(f.name) and f.is_file() for f in root.iterdir()):
+            if selected:
+                raise ValueError(f"卷 {key} 没有匹配的正文 {name}")
+            continue
         book = dict(entry, id=key)
         book.setdefault("shortTitle", book["title"])
         for field in ("css", "lang"):
@@ -48,8 +63,10 @@ def catalog(selected, config_path=ROOT / "mew-reader.json"):
         if config.get("citation"):
             book["citation"] = config["citation"] | (entry.get("citation") or {})
         books[key] = book
-    if not books or set(selected) - books.keys():
+    if set(selected) - seen:
         raise ValueError("未找到指定卷册")
+    if not books:
+        raise ValueError("未找到有匹配正文的卷册")
     return books, config.get("settings", {}), config.get("title")
 
 
@@ -122,7 +139,7 @@ def resources(books, *, exporting=False, disable_pdf=False):
                 raise ValueError(f"无效样式文件 {css}")
             book["css"] = add(css, css.relative_to(BOOK).as_posix())
         root = local(book["htmlRoot"], BOOK)
-        pattern = re.compile(book["pagePattern"].replace("(?<page>", "(?P<page>"))
+        pattern = page_pattern(book)
         pages = book["files"] = {}
         for folder, dirs, names in os.walk(root):
             directory = Path(folder)
