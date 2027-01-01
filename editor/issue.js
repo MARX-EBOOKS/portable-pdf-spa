@@ -129,17 +129,18 @@ function previewHunk({ start, old, next }) {
 }
 
 // Keep source HTML and Markdown literal while allowing the paragraph to wrap.
-function issueMarkdown(block, gitlab) {
+function issueMarkdown(block, format) {
+  const diff = format === 'diff';
   return Array.from(block.childNodes, node => {
     const tag = node.localName;
-    let text = node.textContent.replaceAll('\n', tag ? '' : ' ');
-    if (tag) text = text.replaceAll(' ', '·').replaceAll('\t', '⇥');
+    let text = node.textContent;
+    if (diff) return (tag === 'ins' ? '+ ' : tag === 'del' ? '- ' : '  ') + text;
     text = text.replace(/[&<>\\`*_~[\]{}$|]/g, c => `&#${c.charCodeAt(0)};`);
     if (block.localName === 'strong') return `<strong>${text}</strong>`;
     if (!tag) return text;
-    if (gitlab) return tag === 'ins' ? `{+${text}+}` : `{-${text}-}`;
+    if (format === 'gitlab') return tag === 'ins' ? `{+${text}+}` : `{-${text}-}`;
     return `<${tag}><code>${text}</code></${tag}>`;
-  }).join('');
+  }).join(diff ? '\n' : '');
 }
 
 const field = name => document.getElementById('issue' + name);
@@ -169,8 +170,10 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
   const repo = config.repository.split('/').map(encodeURIComponent).join('/');
   const url = new URL(config.issueUrl || host + '/' + repo + (gitlab ? '/-/work_items/new' : '/issues/new'));
   const title = field('Title'), note = field('Note'), preview = field('Preview');
-  const changes = field('Changes');
-  let patch, info, automaticTitle = '', generation = 0;
+  const changes = field('Changes'), format = field('Format');
+  const blocks = [], repository = document.createElement('div'), bases = document.createElement('ul');
+  const description = document.createElement('div');
+  let patch, info, summary, payload, automaticTitle = '', generation = 0;
   title.value = note.value = '';
   const selected = () => drafts.filter(d => d.box.checked);
   async function choose() {
@@ -181,6 +184,7 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
     remove.disabled = !selection.length;
     preview.value = error.textContent = field('Hint').textContent = '';
     changes.replaceChildren();
+    blocks.length = 0;
     if (!selection.length) {
       field('Hint').textContent = t`请选择要投稿的本地草稿`;
       return;
@@ -194,47 +198,89 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
         }
       }
       if (generation !== revision || files.onchange !== choose || !dialog.open) return;
-      patch = selection.map(d => d.patch).join('');
-      if (!patch) throw new Error(t`没有可提交的差异`);
+      const source = selection.map(d => d.patch).join('');
+      if (!source) throw new Error(t`没有可提交的差异`);
+      const bytes = new TextEncoder().encode(source);
+      const compressed = bytes.length > 2048 && typeof CompressionStream !== 'undefined'
+        ? await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer() : null;
+      if (generation !== revision || files.onchange !== choose || !dialog.open) return;
+      patch = source;
+      const data = compressed ? new Uint8Array(compressed) : bytes;
+      payload = `<!-- mew-patch${compressed ? '-gzip' : ''} ${btoa(Array.from(data, b => String.fromCharCode(b)).join(''))} -->`;
       for (const [path, hunks] of parsePatch(patch)) {
         const heading = document.createElement('strong');
         heading.textContent = path;
-        changes.append(heading, ...hunks.map(previewHunk));
+        blocks.push(heading);
+        for (const hunk of hunks) {
+          const pre = previewHunk(hunk);
+          for (const node of pre.childNodes) {
+            node.textContent = node.localName ? node.textContent.replaceAll('\n', '').replaceAll(' ', '·').replaceAll('\t', '⇥')
+              : node.textContent.replaceAll('\n', ' ');
+          }
+          blocks.push(pre);
+        }
       }
-      const bases = selection.map(d => `- ${d.path} @ ${d.baseVersion}`).join('\n');
-      info = config.issueUrl ? `${config.repository} /${config.issueRoot}\n${bases}` :
-        `${config.repository}@${config.branch} /${config.root}\n${bases}`;
-      info += '\n\n' + Array.from(changes.children, block => issueMarkdown(block, gitlab)).join('\n\n');
-      // Keep the exact unified patch for import without rendering the lines twice.
-      const bytes = new TextEncoder().encode(patch);
-      info += '\n\n<!-- mew-patch ' + btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) + ' -->';
+      repository.textContent = config.issueUrl ? `${config.repository} /${config.issueRoot}` :
+        `${config.repository}@${config.branch} /${config.root}`;
+      bases.replaceChildren();
+      info = repository.textContent;
+      for (const draft of selection) {
+        const item = document.createElement('li');
+        item.textContent = `${draft.path} @ ${draft.baseVersion}`;
+        bases.append(item);
+        info += '\n- ' + item.textContent;
+      }
       if (!title.value || title.value === automaticTitle) {
         automaticTitle = t`[校勘] ${selection[0].path}（共 ${selection.length} 个文件）`;
         title.value = automaticTitle;
       }
       field('Copy').disabled = field('Download').disabled = false;
-      update();
+      render();
     } catch (e) {
       if (generation !== revision || files.onchange !== choose) return;
       field('Hint').textContent = '';
       error.textContent = e.message;
     }
   }
+  function render() {
+    if (field('Copy').disabled) return;
+    const diff = format?.value === 'diff';
+    summary = blocks.map(block => issueMarkdown(block, diff ? 'diff' : config.provider)).join(diff ? '\n' : '\n\n');
+    changes.replaceChildren(repository, bases);
+    changes.dataset.format = diff ? 'diff' : config.provider;
+    if (diff) {
+      const pre = document.createElement('pre');
+      for (const line of summary.split('\n')) {
+        if (pre.hasChildNodes()) pre.append('\n');
+        if (/^[+-] /.test(line)) {
+          const mark = document.createElement(line[0] === '+' ? 'ins' : 'del');
+          mark.textContent = line;
+          pre.append(mark);
+        } else pre.append(line);
+      }
+      changes.append(pre);
+      const fence = '`'.repeat((summary.match(/`{3,}/g) || []).reduce((n, run) => Math.max(n, run.length + 1), 3));
+      summary = `${fence}diff\n${summary}\n${fence}`;
+    } else changes.append(...blocks);
+    changes.append(description);
+    changes.scrollTop = 0;
+    update();
+  }
   function update() {
     if (field('Copy').disabled) return;
-    const body = `${info}\n\n${note.value}`;
+    description.textContent = note.value;
+    description.hidden = !note.value;
+    const body = `${info}\n\n${summary}\n\n${payload}\n\n${note.value}`;
     preview.value = body;
     url.searchParams.set(gitlab ? 'issue[title]' : 'title', title.value);
     const key = gitlab ? 'issue[description]' : 'body';
-    const attach = body.length > 60000;
-    if (!attach) url.searchParams.set(key, body);
-    const long = attach || url.href.length > 7500;
-    if (long) url.searchParams.delete(key);
-    field('Hint').textContent = attach ? t`请下载补丁并在投稿页面附加，另填说明。` :
-      long ? t`请复制正文，在投稿页面粘贴。` : t`已预填正文，请在投稿页面确认发布。草稿将保留。`;
+    url.searchParams.set(key, body);
+    field('Hint').textContent = url.href.length > 7500 ?
+      t`链接已包含完整正文。若平台拒绝长链接，请减少勾选文件或缩短说明。` : t`已预填正文，请在投稿页面确认发布。草稿将保留。`;
     field('Open').href = url.href;
   }
   title.oninput = note.oninput = update;
+  if (format) format.onchange = render;
   files.onchange = choose;
   remove.onclick = async () => {
     const selection = selected();
@@ -297,7 +343,12 @@ export function importIssue(docs, openFile, root = '') {
     review.disabled = true;
     try {
       const source = input.value;
-      const body = await readIssue(source);
+      let body = await readIssue(source);
+      const gzip = /^<!-- mew-patch-gzip ([A-Za-z0-9+/=]+) -->\r?$/m.exec(body);
+      if (gzip) {
+        const bytes = Uint8Array.from(atob(gzip[1]), c => c.charCodeAt(0));
+        body = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      }
       if (!dialog.open || input.value !== source) return;
       const files = new Map();
       for (const [name, hunks] of parsePatch(body)) {
