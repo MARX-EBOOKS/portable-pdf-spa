@@ -50,17 +50,17 @@ export function rangeContent(range, { markdown = false, tag = "div", fallback = 
   return { html, text };
 }
 
-class TextIndex {
+// Standalone rendered-text subset of editor-core's HtmlTextIndex.
+class HtmlTextIndex {
   constructor(root) {
+    this.doc = root.ownerDocument;
     this.nodes = [];
     this.ends = [];
     this.raw = "";
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      const text = node.data;
-      if (!text || node.parentElement.closest("script,style,.endOfContent")) continue;
-      this.raw += text;
+    const walker = this.doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      if (!node.length || node.parentElement.closest("script,style,.endOfContent")) continue;
+      this.raw += node.data;
       this.nodes.push(node);
       this.ends.push(this.raw.length);
     }
@@ -69,27 +69,32 @@ class TextIndex {
   offset(node, pos) {
     const text = node.nodeType === Node.TEXT_NODE;
     if (!text && node.nodeType !== Node.ELEMENT_NODE) return null;
-    const boundary = document.createRange();
+    const boundary = this.doc.createRange();
     boundary.setStart(node, text ? 0 : pos);
     const i = lowerBound(this.nodes, 0, item => boundary.comparePoint(item, 0));
     if (text && this.nodes[i] !== node) return null;
     return (this.ends[i - 1] || 0) + (text ? pos : 0);
   }
 
-  anchor(start, end) {
-    const text = this.raw.slice(start, end);
-    const quote = text.trim();
-    return quote ? { start: start + text.indexOf(quote), quote } : null;
+  offsets(range) {
+    const start = this.offset(range.startContainer, range.startOffset);
+    const end = this.offset(range.endContainer, range.endOffset);
+    if (start != null && end != null && start <= end) return { start, end };
   }
 
   range(start, end) {
     if (!(start >= 0 && start < end && end <= this.raw.length)) return null;
-    const a = lowerBound(this.ends, start + 1);
-    const b = lowerBound(this.ends, end);
-    const range = document.createRange();
+    const a = lowerBound(this.ends, start + 1), b = lowerBound(this.ends, end);
+    const range = this.doc.createRange();
     range.setStart(this.nodes[a], start - (this.ends[a - 1] || 0));
     range.setEnd(this.nodes[b], end - (this.ends[b - 1] || 0));
     return range;
+  }
+
+  anchor(start, end) {
+    const text = this.raw.slice(start, end);
+    const quote = text.trim();
+    return quote ? { start: start + text.indexOf(quote), quote } : null;
   }
 
   locate({ start, quote, prefix = "", suffix = "" }) {
@@ -112,7 +117,7 @@ function reveal(range, pane) {
 
 export class DocumentModel {
   constructor(root, showSelection) {
-    this.html = new TextIndex(root);
+    this.html = new HtmlTextIndex(root);
     this.showSelection = showSelection;
   }
 
@@ -158,8 +163,7 @@ export class DocumentModel {
     this.clear();
     this.pending = anchor;
     if (!this.source) return;
-    const { start, quote } = anchor;
-    const target = this.source.range(this.targetIndex, start, start + quote.length);
+    const target = this.source.range(this.targetIndex, anchor.start, anchor.start + anchor.quote.length);
     if (!target || target.start >= target.end) return;
     target.pages = this.targetIndex.pages.filter(p => p.end > target.start && p.start < target.end && p.start < p.end);
     this.target = target;
@@ -200,10 +204,8 @@ export class DocumentModel {
   }
 
   select(range) {
-    const start = this.html.offset(range.startContainer, range.startOffset);
-    const end = this.html.offset(range.endContainer, range.endOffset);
-    if (start == null || end == null || start >= end) return null;
-    const anchor = this.html.anchor(start, end);
+    const span = this.html.offsets(range);
+    const anchor = span && this.html.anchor(span.start, span.end);
     if (anchor) this.match(anchor);
     return anchor;
   }
@@ -240,7 +242,7 @@ export class DocumentModel {
   }
 }
 
-// The reader supplies raw text directly and has no review menu or editor overlays.
+// The reader has no review menu or editor overlays.
 window.MewEditorCore = { DocumentModel };
 window.ReplacementReview = { register: () => () => {} };
 window.ReviewHighlights = { create: () => ({ clearMarks() {}, dispose() {} }) };

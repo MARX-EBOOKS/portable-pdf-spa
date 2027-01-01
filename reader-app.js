@@ -382,6 +382,10 @@ if (settings.advanced === "edit" || (settings.advanced === "issue" && canReport)
       url.searchParams.set("volume", volume.id);
       url.searchParams.set("page", state.number);
     } else url.searchParams.set("file", volume.files[state.active.page]);
+    if (anchor) {
+      url.hash = `text=${anchor.start}-${anchor.start + anchor.quote.length}`;
+      if (compare) url.searchParams.set("mode", "source");
+    }
     window.open(url, "_blank", "noopener");
   };
 }
@@ -429,7 +433,7 @@ function setSelectionActions(selected, reverse = false) {
 }
 
 footer.addEventListener("mousedown", event => {
-  if (event.target.closest("[data-selection], [data-issue]")) event.preventDefault();
+  if (event.target.closest("[data-selection], [data-issue], [data-advanced]")) event.preventDefault();
 });
 footer.addEventListener("click", event => {
   const button = event.target.closest("[data-selection]");
@@ -541,4 +545,16 @@ window.addEventListener("popstate", () => {
 });
 
 const initial = parseRoute();
-navigate(initial.volume, initial.page, { replace: true, fromHistory: initial.note });
+const selectionHash = /^#text=(\d+)-(\d+)$/.exec(location.hash);
+if (await navigate(initial.volume, initial.page, { replace: true, fromHistory: initial.note })) {
+  const range = selectionHash && state.model.html.range(+selectionHash[1], +selectionHash[2]);
+  if (range) {
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    await document.fonts.ready;
+    if (range.startContainer.isConnected) {
+      const rect = range.getBoundingClientRect();
+      pane.scrollTop += rect.top - pane.getBoundingClientRect().top - pane.clientHeight / 3;
+    }
+  }
+}

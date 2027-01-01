@@ -10,3 +10,4 @@ useaicoding.py
 /dist/
 /notes/local/
 /notes/*/*/*.tmp
+*.lnk

@@ -111,6 +111,8 @@ function viewInReader() {
   if (!target) return;
   const url = new URL('../book/', location.href);
   url.search = new URLSearchParams({ v: target.book.id, p: target.page });
+  const span = doc().bookSelection(doc().textRange(editor.getSelection()));
+  if (span) url.hash = `text=${span.start}-${span.end}`;
   window.open(url, '_blank', 'noopener');
 }
 
@@ -211,6 +213,7 @@ function openFileWindow() {
   if (!state.path) return notify("Open a file first");
   const url = new URL(location.href);
   url.searchParams.set("file", state.path);
+  url.hash = doc().selectionHash(doc().textRange(editor.getSelection()));
   window.open(url, "_blank");
 }
 async function save({ model } = {}) {
@@ -244,7 +247,7 @@ function refreshPreview() {
   ui.renderPreview({
     path: state.path,
     cssText: state.cssText,
-    html: editor.getValue(),
+    documentModel: doc(), editor,
     rawUrl
   });
 }
@@ -506,7 +509,10 @@ async function initMonaco(editorApi) {
   await sessionReady;
   connectFileEvents();
   const file = new URLSearchParams(location.search).get('file');
-  if (file) openFile(file);
+  if (file) {
+    await openFile(file);
+    if (state.path === file) doc().revealSelection(editor);
+  }
   window.addEventListener('beforeunload', event => {
     persistSession();
     if (hasDirtyDocuments()) { event.preventDefault(); event.returnValue = ''; }
