@@ -84,13 +84,58 @@ python server.py --config "D:\书库\文集\阅读.json" --notes "E:\我的笔�
 
 阅读器将源网页的正文放进 `.text-page`，每次只加载一份正文 CSS，优先顺序为单卷、全集、内置的 `book/default.css`。单卷设为 `null` 时直接使用内置样式。书籍 CSS 的选择器仅作用于正文，开头的 `html`、`body` 和 `:root` 会映射到正文容器 `.prose`。笔记、PDF 和其他阅读器控件由 `reader.css` 管理。直接打开源 HTML 时仍沿用原网页样式。
 
-书籍路径以配置文件所在目录为基准。本地服务允许 `pdf` 使用外部相对路径（如 `../马恩全集德文/mew_band04.pdf`）或绝对路径，按 `pdf/<卷号>.pdf` 提供该文件。正文和附件仍须在配置目录内。静态导出前需将外部 PDF 放入配置目录或其子目录，并更新 `pdf` 路径。每卷使用稳定且唯一的 id。后端启动和导出时扫描 htmlRoot 直属文件，按 pagePattern 的 page 分组提取页码。新增正文后重启或重新导出即可。配置可省略 pdf、toc、shortTitle。若正文依赖图片等资源，可用 `"assets": ["6/images", "media"]` 列出要一起公开的目录。
+书籍路径以配置文件所在目录为基准。本地服务允许 `pdf` 使用外部相对路径（如 `../马恩全集德文/mew_band04.pdf`）或绝对路径，按 `pdf/<卷号>.pdf` 提供该文件。正文和附件仍须在配置目录内。静态导出前需将目录外的本地 PDF 放入配置目录或其子目录，并更新 `pdf` 路径。每卷使用稳定且唯一的 id。后端启动和导出时扫描 htmlRoot 直属文件，按 pagePattern 的 page 分组提取页码。新增正文后重启或重新导出即可。配置可省略 pdf、toc、shortTitle。若正文依赖图片等资源，可用 `"assets": ["6/images", "media"]` 列出要一起公开的目录。
+
+也可直接配置 `"pdf": "https://example.org/6.pdf"`。本地服务和静态导出均保留 HTTP/HTTPS 地址，由浏览器直接加载。跨域时 PDF 服务器需允许阅读器站点的 CORS 请求。
 
 本机服务和静态导出保留书库相对路径。例如 `6/ME06-031.html` 可以直接打开，也供 SPA 读取。`htmlRoot` 内的 HTML、CSS、常见图片、字体和音视频会随书公开，包括子目录和未列入页表的 HTML。请将私人文件放在书籍目录外。若 `htmlRoot` 就是配置所在目录，只自动包含直属文件。其他共享资源目录通过 `assets` 指定，例如正文引用 `../images/a.png` 时可配置 `"assets": ["images"]`。
 
 普通链接直接打开原文件。正文中形如 `<sup><a href="notes.htm#n1">1</a></sup>` 的同源脚注按需预览。点击「跳到对应脚注」时，页表内的目标在阅读器中定位，页表外的目标直接打开原文件并保留锚点。
 
 仓库默认忽略 `6/`、`7/` 和 `pdf/*.pdf`。新克隆需自行放入相应正文和 PDF，也可以只放一卷并指定 `--volume 6`。换书时请保持页码与 PDF 页标签一致。
+
+## 快速报错
+
+点击阅读器底栏的圆圈感叹号，在新标签页打开 Issue 草稿。可先选中正文或 PDF 文字。草稿包含卷名、页码、源文件相对路径和最多 120 个选中字符。HTTPS 站点还附上阅读链接，只保留卷号和页码。报错内容会随网址发送给目标平台，请先确认选区适合分享，再点击按钮。读者可在平台上修改并提交。
+
+在书库配置顶层的 `settings` 中添加 `issueUrl`，填写仓库的**新建 Issue 页面**地址。例如使用 Codeberg 时填入
+
+```json
+{
+  "settings": {
+    "issueUrl": "https://codeberg.org/owner/repo/issues/new"
+  }
+}
+```
+
+GitHub、Gitea 和 Forgejo（含 Codeberg）使用 `/issues/new`，GitLab 使用 `/-/issues/new`。支持自托管域名和子路径，已有查询参数会保留，标题和正文由阅读器填写。若仓库有模板选择页，请配置能直接打开文本表单的地址。
+
+随附书库默认指向本项目的 GitHub Issues。静态导出时可直接指定目标，或关闭报错入口。例如
+
+```sh
+python server.py --export --issue-url "https://codeberg.org/owner/repo/issues/new"
+node server.js --export --no-issue
+```
+
+两个后端在启动和导出时均可使用这两个互斥参数，只对本次运行生效。省略时沿用书库的 `settings.issueUrl`，未配置则隐藏入口。GitHub Pages 工作流自动使用运行工作流的仓库作为报错目标。
+
+## 高级编辑器
+
+普通服务仍只提供阅读器。先运行 `npm install --omit=optional` 安装 Monaco 和 PDF.js。Python 动态模式还需在原有依赖之外安装 `watchfiles`。
+
+以下命令使用当前 MEW_BRIEF 书库已有的五卷。Node.js 和 Python 可互换。
+
+```sh
+node server-advanced.js -c MEW_BRIEF/.mew-reader.json -v 18 -v 19 -v 22 -v 23 -v 24 --no-pdf
+python server-advanced.py -c MEW_BRIEF/.mew-reader.json -v 18 -v 19 -v 22 -v 23 -v 24 --no-pdf --export
+```
+
+在阅读页底栏点击铅笔按钮“高级”（Advanced issue），新标签页会打开当前 HTML 文件。
+
+- 动态服务默认监听 `127.0.0.1`。保存会直接改写所选卷的正文，使用 reader-server 的文件版本检查和变更通知。没有登录验证，仅供可信环境使用。
+- 静态导出读取 `settings.issueUrl` 或 `--issue-url`。未配置或指定 `--no-issue` 时省略编辑器。请通过 HTTPS 或 localhost 访问。保存只写浏览器本地草稿。在 File 菜单选择“提出修改”可核对原文、勾选文件和预览补丁，再到仓库确认发布。原文校验依据站点当前导出的文件。
+- 补丁路径默认以项目目录为基准。外部书库默认为仓库根目录，可用 `settings.issueRoot` 指定仓库内的书库子目录，例如 `MEW_BRIEF`。动态编辑器的“导入 Issue”能识别这一前缀。
+- `issuesite.yml` 使用高级导出并按 MEW_BRIEF 下的数字卷目录选卷。`staticsite.yml` 保留普通导出。两个工作流都调用 GitHub Pages 部署，环境名称和环境链接不会隔离发布内容。
 
 ## 分享单条笔记
 
@@ -159,16 +204,26 @@ Select a passage to add a note or leave the note blank to highlight it. The text
 
 By default, notes are saved in `notes/local/`. When you want to share them, rename the `local` subdirectory to a unique author name, such as `alice`, so readers can distinguish your existing notes from those of other authors. To continue editing those notes, restart the server with `--user alice`.
 
+Set `settings.issueUrl` in the library configuration to the new issue URL on GitHub, Gitea, Forgejo or Codeberg (`/issues/new`) or GitLab (`/-/issues/new`). The footer report button sends the reading location and up to 120 selected characters to that site for review before submission. Remove the setting to hide the button.
+
 ### Export a read-only site
+
+Use `--issue-url "https://codeberg.org/owner/repo/issues/new"` to override the library setting or `--no-issue` to hide the report button for this run. The GitHub Pages workflow targets the repository running it.
 
 ```powershell
 node server.js --export --user alice --volume 6
 python -m http.server 8001 --directory dist --bind 127.0.0.1
 ```
 
-Open the [static preview](http://127.0.0.1:8001/). You can repeat `--volume` to include several volumes or omit it to include them all. **Omitting `--user` exports every author’s notes, including `local`.** Export regenerates `dist/`. Keep source files outside it. Put any external PDFs inside the configuration directory before exporting and update their paths. Publish `dist/` with its `.nojekyll` file to GitHub Pages or another static host. The exported site supports reading annotations and locating corresponding passages in the PDF.
+Open the [static preview](http://127.0.0.1:8001/). You can repeat `--volume` to include several volumes or omit it to include them all. **Omitting `--user` exports every author’s notes, including `local`.** Export regenerates `dist/`. Keep source files outside it. HTTP/HTTPS URLs in `pdf` are preserved when serving and exporting. Browsers fetch them directly, so cross-origin hosts must allow CORS. Put any external local PDFs inside the configuration directory before exporting and update their paths. Publish `dist/` with its `.nojekyll` file to GitHub Pages or another static host. The exported site supports reading annotations and locating corresponding passages in the PDF.
 
 Use `--no-pdf` when starting either server or exporting, or set `"disablePdf": true` under `settings`, to hide PDF comparison and exclude the PDFs from serving or export.
+
+### Advanced issue
+
+Run `npm install --omit=optional` first. Replace `server.js` or `server.py` with `server-advanced.js` or `server-advanced.py`. The dynamic Python server also needs `watchfiles`. The pencil button opens the current HTML file. Dynamic saves update the selected books on disk. Use this unauthenticated server only in trusted environments.
+
+With `--export` and a configured issue URL, serve the site over HTTPS or localhost. Save keeps drafts in the browser. Choose **File → Suggest changes** to review the patch and open the repository issue form. Set `settings.issueRoot` if the library directory has a different path in the repository.
 
 ## Deutsch
 
@@ -196,13 +251,23 @@ Markieren Sie eine Textstelle, um eine Notiz hinzuzufügen. Ein leeres Notizfeld
 
 Standardmäßig werden Notizen unter `notes/local/` gespeichert. Zum Teilen benennen Sie den Unterordner `local` um und wählen einen eindeutigen Autorennamen, etwa `alice`. So lassen sich Ihre vorhandenen Notizen von denen anderer Personen unterscheiden. Wenn Sie diese Notizen weiter bearbeiten möchten, starten Sie den Server mit `--user alice` neu.
 
+Tragen Sie unter `settings.issueUrl` in der Bibliothekskonfiguration die URL für neue Issues bei GitHub, Gitea, Forgejo oder Codeberg (`/issues/new`) oder GitLab (`/-/issues/new`) ein. Beim Klick auf „Fehler melden“ werden die Leseposition und bis zu 120 markierte Zeichen zur Prüfung vor dem Absenden an die Plattform übermittelt. Entfernen Sie den Eintrag, um die Schaltfläche auszublenden.
+
 ### Statische Website mit Lesezugriff exportieren
+
+Mit `--issue-url "https://codeberg.org/owner/repo/issues/new"` überschreiben Sie die Bibliothekseinstellung für diesen Aufruf. Mit `--no-issue` blenden Sie die Schaltfläche aus. Der GitHub-Pages-Workflow verwendet das Repository, in dem er läuft.
 
 ```powershell
 node server.js --export --user alice --volume 6
 python -m http.server 8001 --directory dist --bind 127.0.0.1
 ```
 
-Öffnen Sie die [statische Vorschau](http://127.0.0.1:8001/). Geben Sie `--volume` mehrmals an, um mehrere Bände auszuwählen. Ohne diese Option werden alle Bände exportiert. **Ohne `--user` werden sämtliche Notizen exportiert, einschließlich `local`.** Der Export erstellt `dist/` neu. Bewahren Sie Quelldateien außerhalb dieses Verzeichnisses auf. Legen Sie externe PDFs vor dem Export im Konfigurationsverzeichnis oder einem seiner Unterverzeichnisse ab und passen Sie die Pfade an. Veröffentlichen Sie `dist/` einschließlich `.nojekyll` auf GitHub Pages oder bei einem anderen Anbieter für statisches Hosting. Auf der exportierten Website können Sie Anmerkungen lesen und passende Textstellen im PDF finden.
+Öffnen Sie die [statische Vorschau](http://127.0.0.1:8001/). Geben Sie `--volume` mehrmals an, um mehrere Bände auszuwählen. Ohne diese Option werden alle Bände exportiert. **Ohne `--user` werden sämtliche Notizen exportiert, einschließlich `local`.** Der Export erstellt `dist/` neu. Bewahren Sie Quelldateien außerhalb dieses Verzeichnisses auf. HTTP/HTTPS-URLs in `pdf` bleiben beim lokalen Betrieb und beim Export erhalten. Der Browser lädt sie direkt. Bei unterschiedlichen Ursprüngen muss der PDF-Server CORS erlauben. Legen Sie externe lokale PDFs vor dem Export im Konfigurationsverzeichnis oder einem seiner Unterverzeichnisse ab und passen Sie die Pfade an. Veröffentlichen Sie `dist/` einschließlich `.nojekyll` auf GitHub Pages oder bei einem anderen Anbieter für statisches Hosting. Auf der exportierten Website können Sie Anmerkungen lesen und passende Textstellen im PDF finden.
 
 Mit `--no-pdf` beim lokalen Start oder Export oder mit `"disablePdf": true` unter `settings` blenden Sie die PDF-Ansicht aus. Die PDF-Dateien werden dann weder über den Server bereitgestellt noch exportiert.
+
+### Erweiterte Fehlermeldung
+
+Installieren Sie Monaco mit `npm install --omit=optional`. Starten Sie `server-advanced.js` oder `server-advanced.py` mit den üblichen Optionen. Der dynamische Python-Server benötigt zusätzlich `watchfiles`. Über das Stiftsymbol öffnen Sie die aktuelle HTML-Datei. Der dynamische Server speichert direkt in der Bibliothek und sollte nur in vertrauenswürdigen Umgebungen laufen.
+
+Beim Export mit `--export` und einer Issue-URL bleiben Entwürfe im Browser. Öffnen Sie die Website über HTTPS oder localhost und wählen Sie **File → Suggest changes**, um den Patch zu prüfen und das Issue-Formular zu öffnen.

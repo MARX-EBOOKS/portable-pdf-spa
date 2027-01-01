@@ -1,5 +1,6 @@
 {
   "title": "马克思恩格斯文集",
+  "settings": { "issueUrl": "https://github.com/lldd1226/portable-pdf-spa/issues/new" },
   "volumes": [
     {
       "id": "6",

@@ -12,6 +12,8 @@ const { values: args } = parseArgs({ options: {
   volume: { type: "string", short: "v", multiple: true, default: [] },
   "no-pdf": { type: "boolean" },
   export: { type: "boolean" },
+  "issue-url": { type: "string" },
+  "no-issue": { type: "boolean" },
   host: {type: "string"}
 } });
 const root = import.meta.dirname;
@@ -24,7 +26,7 @@ for (const dir of [bookRoot, notes]) {
 }
 console.log("书库", configPath, "\n笔记", notes);
 const port = Number(args.port);
-const host = args.host || process.env.HOST || "0.0.0.0";
+
 const idPattern = /^[\p{L}\p{N}_-]{1,64}$/u;
 const notePattern = /^notes\/([\p{L}\p{N}_-]+)\/([\p{L}\p{N}_-]+)\/([\p{L}\p{N}_-]{1,64})\.json$/u;
 const user = args.user ?? "local";
@@ -63,6 +65,15 @@ function readPreferences() {
   if (fs.existsSync(file)) return readJson(file);
 }
 const settings = config.settings ?? {};
+delete settings.advanced;
+const issueUrl = args["issue-url"];
+if (issueUrl !== undefined) {
+  if (args["no-issue"]) throw Error("--issue-url 和 --no-issue 不能同时使用");
+  if (!/^https?:\/\//i.test(issueUrl) || !URL.canParse(issueUrl))
+    throw Error("--issue-url 需要完整的 HTTP 或 HTTPS 地址");
+  settings.issueUrl = issueUrl;
+}
+if (args["no-issue"]) delete settings.issueUrl;
 settings.disablePdf = args["no-pdf"] === true || (readPreferences()?.disablePdf ?? settings.disablePdf) === true;
 const files = new Map();
 const pdfjs = "node_modules/pdfjs-dist/";
@@ -119,7 +130,8 @@ for (const entry of config.volumes ?? [config]) {
   if (args.volume.length && !args.volume.includes(id)) continue;
   if (!idPattern.test(id) || selected.has(id)) throw Error("卷号无效或重复 " + id);
   selected.add(id);
-  const pdf = !settings.disablePdf && entry.pdf && path.resolve(bookRoot, entry.pdf);
+  const pdf = !settings.disablePdf && entry.pdf && !/^https?:\/\//i.test(entry.pdf)
+    && path.resolve(bookRoot, entry.pdf);
   if (pdf && !args.export && !fs.statSync(pdf, { throwIfNoEntry: false })?.isFile()) continue;
   const pattern = new RegExp("^(?:" + entry.pagePattern + ")$");
   const pages = {};
@@ -255,17 +267,19 @@ const types = {
   ".json": "application/json", ".pdf": "application/pdf", ".wasm": "application/wasm",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".htm": "text/html; charset=utf-8", ".avif": "image/avif",
-  ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2",
+  ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2", ".ttf": "font/ttf",
   ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm", ".ogg": "audio/ogg"
 };
 
-async function handle(req, res) {
+async function handle(req, res, editor) {
   const url = new URL(req.url, "http://localhost");
+  if (editor && url.pathname.startsWith("/api/"))
+    return editor(req, res, url);
   let name = decodeURIComponent(url.pathname.slice(1));
   if (req.method === "PUT") return res.writeHead(await save(req, name)).end();
   if (!["GET", "HEAD"].includes(req.method)) return res.writeHead(405).end();
   if (name === "book") return res.writeHead(301, { Location: "/book/" + url.search }).end();
-  if (!name || name === "book/") name += "index.html";
+  if (!name || name === "book/" || name === "editor/") name += "index.html";
   if (name === "mew-reader.json") {
     const data = Buffer.from(manifest());
     return res.writeHead(200, { "Content-Type": types[".json"], "Content-Length": data.length,
@@ -282,12 +296,18 @@ async function handle(req, res) {
   await pipeline(fs.createReadStream(file), res);
 }
 
-if (args.export) exportSite();
-else createServer((req, res) => {
-  handle(req, res).catch(error => {
-    if (res.destroyed) return;
-    if (res.headersSent) return res.destroy();
-    console.error(error);
-    res.writeHead(error instanceof URIError ? 400 : 500).end();
-  });
-}).listen(port, host, () => console.log(`http://${host.includes(":") ? `[${host}]` : host}:${port}/`));
+export async function start(advanced) {
+  const host = args.host || process.env.HOST || (advanced ? "127.0.0.1" : "0.0.0.0");
+  const editor = await advanced?.({ exporting: args.export, settings, books, bookRoot, add, addFolder, local });
+  if (args.export) return exportSite();
+  createServer((req, res) => {
+    handle(req, res, editor).catch(error => {
+      if (res.destroyed) return;
+      if (res.headersSent) return res.destroy();
+      console.error(error);
+      res.writeHead(error instanceof URIError ? 400 : 500).end();
+    });
+  }).listen(port, host, () => console.log(`http://${host.includes(":") ? `[${host}]` : host}:${port}/`));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) await start();

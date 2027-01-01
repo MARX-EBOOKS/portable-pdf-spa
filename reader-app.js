@@ -1,7 +1,7 @@
 import { t, setupLanguage } from "./i18n.js";
-import { user, volumes, preference, setPreference, root as ROOT } from "./home.js?v=7";
-import { DocumentModel, rectAtPoint, rangeContent } from "./document.js?v=5";
-import { previewAt, addNote, loadNotes, syncPanes, canCloseNotes } from "./notes.js?v=22";
+import { user, volumes, settings, preference, setPreference, root as ROOT } from "./home.js?v=7";
+import { DocumentModel, rectAtPoint, rangeContent } from "./document.js?v=6";
+import { previewAt, addNote, loadNotes, syncPanes, canCloseNotes } from "./notes.js?v=23";
 import { ReaderUI } from "./reader-ui.js?v=13";
 
 const BOOK_PATH = new URL("./book/", import.meta.url).pathname;
@@ -369,6 +369,45 @@ function selectText(range, openPane) {
 const footer = document.querySelector(".page-footer");
 const pdf = footer.querySelector("[data-toggle-pdf]");
 const note = footer.querySelector("[data-notes]");
+const advanced = footer.querySelector("[data-advanced]");
+const canReport = URL.canParse(settings.issueUrl) && /^https?:\/\//i.test(settings.issueUrl);
+if (settings.advanced === "edit" || (settings.advanced === "issue" && canReport)) {
+  advanced.hidden = false;
+  advanced.onclick = () => {
+    if (!state.active) return;
+    const url = new URL("editor/index.html", ROOT);
+    url.searchParams.set("file", volumes[state.volume].files[state.active.page]);
+    window.open(url, "_blank", "noopener");
+  };
+}
+
+const issue = footer.querySelector("[data-issue]");
+if (canReport) {
+  issue.hidden = false;
+  issue.onclick = () => {
+    if (!state.active) return;
+    const volume = volumes[state.volume];
+    const selection = getSelection();
+    const range = !selection.isCollapsed && selection.getRangeAt(0);
+    const parent = range && range.commonAncestorContainer;
+    const inText = parent && state.active.node.contains(parent);
+    const marker = inText && state.active.anchors.findLast(link => range.comparePoint(link, 0) < 0);
+    const page = inText ? marker?.dataset.page || state.active.page : state.number;
+    const title = volume.title + " · " + citation(volume, page, state.active)[1];
+    const lines = [title, volume.files[state.active.page]];
+    if (location.protocol === "https:") lines.push(new URL(pageHref(volume.id, page), location.origin).href);
+    if (inText || (parent && stage.contains(parent))) {
+      const quote = Array.from(selection.toString().trim().replace(/\s+/g, " "));
+      lines.push("", "> " + quote.slice(0, 120).join("") + (quote.length > 120 ? "…" : ""));
+    }
+    lines.push("", t("问题描述或建议修改"), "");
+    const url = new URL(settings.issueUrl);
+    const gitlab = url.pathname.includes("/-/issues/new");
+    url.searchParams.set(gitlab ? "issue[title]" : "title", title);
+    url.searchParams.set(gitlab ? "issue[description]" : "body", lines.join("\n"));
+    window.open(url.href, "_blank", "noopener,noreferrer");
+  };
+}
 const coarse = matchMedia("(pointer: coarse)");
 let anchor;
 let timer;
@@ -385,7 +424,7 @@ function setSelectionActions(selected, reverse = false) {
 }
 
 footer.addEventListener("mousedown", event => {
-  if (event.target.closest("[data-selection]")) event.preventDefault();
+  if (event.target.closest("[data-selection], [data-issue]")) event.preventDefault();
 });
 footer.addEventListener("click", event => {
   const button = event.target.closest("[data-selection]");

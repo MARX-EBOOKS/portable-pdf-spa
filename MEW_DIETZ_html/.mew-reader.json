@@ -9284,6 +9284,7 @@
     }
   ],
   "settings": {
+    "issueUrl": "https://github.com/lldd1226/portable-pdf-spa/issues/new",
     "brightness": 85.0,
     "paper": "#f4edd8",
     "ink": "#2b2925",

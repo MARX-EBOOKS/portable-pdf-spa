@@ -6,6 +6,7 @@ import shutil
 import os
 import stat
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PDFJS = "node_modules/pdfjs-dist"
@@ -13,6 +14,7 @@ APP = ("index.html", "book/index.html", "book/default.css", "base.css", "reader.
        "reader-app.js", "reader-ui.js", "document.js", "notes.js",
        "pdfdiff/pdf-selection-diff.js", "pdfdiff/pdf-connection.js", "pdfdiff/pdf-review-provider.js")
 BOOK = ROOT
+REMOTE_PDF = re.compile(r"^https?://", re.I)
 NOTES = ROOT / "notes"
 
 
@@ -141,7 +143,7 @@ def resources(books, *, exporting=False, disable_pdf=False):
             raise ValueError(f"没有匹配的正文 {root}")
         if disable_pdf:
             book.pop("pdf", None)
-        elif book.get("pdf"):
+        elif book.get("pdf") and not REMOTE_PDF.match(book["pdf"]):
             pdf = (BOOK / book["pdf"]).resolve()
             if exporting or pdf.is_relative_to(BOOK):
                 book["pdf"] = add(pdf)
@@ -200,7 +202,7 @@ def valid(note):
             and re.fullmatch(r"[\w-]{1,64}", note["id"]))
 
 
-def serve(books, files, settings, title, user, host, port):
+def serve(books, files, settings, title, user, host, port, app=None):
     import mimetypes
     import uvicorn
     from fastapi import FastAPI, HTTPException, Request
@@ -210,7 +212,8 @@ def serve(books, files, settings, title, user, host, port):
     mimetypes.add_type("text/javascript", ".mjs")
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("application/wasm", ".wasm")
-    app = FastAPI(openapi_url=None)
+    if app is None:
+        app = FastAPI(openapi_url=None)
     static = StaticFiles()
 
     @app.api_route("/mew-reader.json", methods=["GET", "HEAD"])
@@ -224,7 +227,7 @@ def serve(books, files, settings, title, user, host, port):
 
     @app.api_route("/{name:path}", methods=["GET", "HEAD"])
     async def read(name: str, request: Request):
-        if name in ("", "book/"):
+        if name in ("", "book/", "editor/"):
             name += "index.html"
         match = re.fullmatch(r"notes/([\w-]+)/([\w-]+)/([\w-]+)\.json", name)
         try:
@@ -307,16 +310,20 @@ def serve(books, files, settings, title, user, host, port):
         pass
 
 
-if __name__ == "__main__":
+def main(advanced=None):
+    global BOOK, NOTES
     parser = argparse.ArgumentParser()
     parser.add_argument("--user","-u", type=identifier)
     parser.add_argument("--port","-p", default=8000, type=int)
     parser.add_argument("--export", action="store_true")
+    issue = parser.add_mutually_exclusive_group()
+    issue.add_argument("--issue-url", help="指定新建 Issue 页面的完整地址，覆盖书库设置")
+    issue.add_argument("--no-issue", action="store_true", help="隐藏报错入口")
     parser.add_argument("--no-pdf", action="store_true", help="禁用 PDF 对照及卷册 PDF 资源")
     parser.add_argument("--volume","-v", action="append", default=[])
     parser.add_argument("--config","-c", type=Path, default=ROOT / "mew-reader.json")
     parser.add_argument("--notes","-n", type=Path, default=ROOT / "notes")
-    parser.add_argument("--host", type=str, default="0.0.0.0")
+    parser.add_argument("--host", type=str, default="127.0.0.1" if advanced else "0.0.0.0")
     args = parser.parse_args()
     config = args.config.resolve()
     BOOK = config.parent
@@ -324,14 +331,23 @@ if __name__ == "__main__":
     if any(folder.is_relative_to(ROOT / "dist") for folder in (BOOK, NOTES)):
         parser.error("配置和笔记不能存放在 dist 中")
     books, settings, title = catalog(args.volume, config)
+    settings.pop("advanced", None)
+    if args.issue_url is not None:
+        url = urlsplit(args.issue_url)
+        if url.scheme not in ("http", "https") or not url.hostname:
+            parser.error("--issue-url 需要完整的 HTTP 或 HTTPS 地址")
+        settings["issueUrl"] = args.issue_url
+    if args.no_issue:
+        settings.pop("issueUrl", None)
     defaults = {} if args.export else preferences() or {}
     settings["disablePdf"] = args.no_pdf or defaults.get("disablePdf", settings.get("disablePdf")) is True
     if not args.export and not settings["disablePdf"]:
         books = {key: book for key, book in books.items()
-                 if not book.get("pdf") or (BOOK / book["pdf"]).is_file()}
+                 if not book.get("pdf") or REMOTE_PDF.match(book["pdf"]) or (BOOK / book["pdf"]).is_file()}
         if not books:
             parser.error("未找到对应的 PDF 文件")
     files = resources(books, exporting=args.export, disable_pdf=settings["disablePdf"])
+    app = advanced(args.export, settings, books, files, config) if advanced else None
     print(f"书库 {config}\n笔记 {NOTES}", flush=True)
     if args.export:
         export(books, files, settings, title, args.user)
@@ -339,4 +355,8 @@ if __name__ == "__main__":
         user = args.user or "local"
         host = args.host
         print(f"http://{host}:{args.port}/", flush=True)
-        serve(books, files, settings, title, user, host, args.port)
+        serve(books, files, settings, title, user, host, args.port, app)
+
+
+if __name__ == "__main__":
+    main()

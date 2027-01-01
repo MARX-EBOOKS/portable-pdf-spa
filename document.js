@@ -159,7 +159,7 @@ export class DocumentModel {
     this.pending = anchor;
     if (!this.source) return;
     const { start, quote } = anchor;
-    const target = this.source.locate(this.targetIndex, this.source.entry(start, start + quote.length));
+    const target = this.source.range(this.targetIndex, start, start + quote.length);
     if (!target || target.start >= target.end) return;
     target.pages = this.targetIndex.pages.filter(p => p.end > target.start && p.start < target.end && p.start < p.end);
     this.target = target;
@@ -170,10 +170,7 @@ export class DocumentModel {
     const view = this.viewer.getPageView(page.number - 1);
     const layer = view?.div.querySelector(".textLayer");
     if (!layer?.firstChild || !view.pdfPage || !page.parts.length) return;
-    const nodes = new Map();
-    const { items } = layerFonts(view, layer, () => this.refresh(page.number));
-    for (const [span, item] of items) nodes.set(item, span.firstChild);
-    if (nodes.size) return nodes;
+    return layerFonts(view, layer, () => this.refresh(page.number))?.spans;
   }
 
   highlight(rendered) {
@@ -183,14 +180,14 @@ export class DocumentModel {
     if (rendered && !pages.some(page => page.number === rendered)) return;
     const ranges = [];
     for (const page of pages) {
-      const nodes = this.layer(page);
-      if (!nodes) {
+      const spans = this.layer(page);
+      if (!spans) {
         if (!rendered && page === first) this.viewer.currentPageNumber = page.number;
         continue;
       }
       for (const part of page.parts) {
         if (part.end <= start || part.start >= end) continue;
-        const node = nodes.get(part.item);
+        const node = spans.get(part.item).firstChild;
         const range = document.createRange();
         range.setStart(node, Math.max(0, start - part.start));
         range.setEnd(node, Math.min(end, part.end) - part.start);
@@ -219,10 +216,10 @@ export class DocumentModel {
     for (const page of this.targetIndex.pages) {
       const view = this.viewer.getPageView(page.number - 1);
       if (!view?.div.isConnected || !range.intersectsNode(view.div)) continue;
-      const nodes = this.layer(page);
-      if (!nodes) continue;
+      const spans = this.layer(page);
+      if (!spans) continue;
       for (const part of page.parts) {
-        const node = nodes.get(part.item);
+        const node = spans.get(part.item).firstChild;
         if (!range.intersectsNode(node)) continue;
         const a = node === range.startContainer ? part.start + range.startOffset : part.start;
         const b = node === range.endContainer ? part.start + range.endOffset : part.end;
@@ -232,7 +229,7 @@ export class DocumentModel {
       }
     }
     if (start >= end) return;
-    const mapped = this.source.locate(this.targetIndex, this.targetIndex.entry(start, end), true);
+    const mapped = this.source.range(this.targetIndex, start, end, true);
     if (!mapped) return;
     const { start: a, end: b } = mapped;
     const match = this.html.range(a, b);
