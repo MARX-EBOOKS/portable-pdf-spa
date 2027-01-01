@@ -1,0 +1,23 @@
+dialog { max-width: min(560px, 90vw); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--panel); }
+dialog p { overflow-wrap: anywhere; }
+.issueDialog { width: min(760px, 90vw); max-width: 90vw; }
+.issueDialog h2 { margin: 0 0 12px; font-size: 18px; }
+.issueDialog > input, .issueDialog textarea { width: 100%; margin-bottom: 8px; box-sizing: border-box; }
+.issueDialog textarea { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 8px; }
+.issueDialog .dialogActions { flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.issueDialog a { color: var(--tag); }
+#issueFiles { max-height: 16vh; overflow: auto; margin-bottom: 10px; }
+#issueFiles label { display: block; overflow-wrap: anywhere; padding: 3px; cursor: pointer; }
+#issueFiles label:hover { background: var(--hover); }
+#issuePreview { height: 32vh; }
+#issueDiscard { margin-right: auto; }
+#issueOpen:not([href]) { color: var(--muted); }
+#issueList { max-height: 40vh; overflow: auto; overflow-wrap: anywhere; }
+#issueList label { display: flex; align-items: flex-start; padding: 6px; background: var(--field); border-block-start: 1px solid var(--line); cursor: pointer; }
+#issueList pre { margin: 0; white-space: pre-wrap; min-width: 0; }
+#issueList input:not(:checked) + pre { opacity: .55; }
+dialog::backdrop { background: #0006; }
+.dialogActions { display: flex; justify-content: flex-end; gap: 8px; }
+#splitViewBtn, .no-pdf :is(.scan-pane,.pane-splitter,#reviewBtn,#replacementMenu){display:none!important}
+.no-pdf .reader-grid{grid-template-columns:minmax(0,1fr)}
+.no-pdf .text-pane{height:100%}

@@ -111,7 +111,7 @@
   }
 
   async function initMonaco() {
-    monaco = await core.loadMonaco(issueReader ? "./monaco/min/vs" : undefined);
+    monaco = await core.loadMonaco(issueReader ? "../node_modules/monaco-editor/min/vs" : undefined);
     source = new MonacoController(monaco, byId("monacoEditor"), {
       scale: ui.editorScale(), dark: ui.isDark(), readOnly: true
     });

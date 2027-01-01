@@ -16,6 +16,7 @@
   let panelSettingsLoaded = false;
   const footer = window.MewEditorCore.footer;
   let pendingPdfOptions = null;
+  const pdfAssets = new URL("../vendor/pdfjs/", location.href).href;
   let pdfRuntimePromise = null, pdfViewer = null, pdfLinkService = null, pdfLoadingTask = null;
   let pdfUrl = "", pdfPageLabels = null, scrollMode = null, pdfWriteTimer = null, pdfRevision = 0;
   let pdfReady = false, pdfRenderingStates = null;
@@ -525,13 +526,13 @@
   async function ensurePdfRuntime() {
     if (pdfRuntimePromise) return pdfRuntimePromise;
     pdfRuntimePromise = (async () => {
-      const pdfjs = await import("/vendor/pdfjs/build/pdf.mjs"); globalThis.pdfjsLib = pdfjs;
-      const viewerModule = await import("/vendor/pdfjs/web/pdf_viewer.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/build/pdf.worker.mjs";
+      const pdfjs = await import(pdfAssets + "build/pdf.js"); globalThis.pdfjsLib = pdfjs;
+      const viewerModule = await import(pdfAssets + "web/pdf_viewer.js"); pdfjs.GlobalWorkerOptions.workerSrc = pdfAssets + "build/pdf.worker.js";
       pdfRenderingStates = viewerModule.RenderingStates;
       const eventBus = new viewerModule.EventBus(); pdfLinkService = new viewerModule.PDFLinkService({ eventBus });
       pdfViewer = new viewerModule.PDFViewer({
         container: frameId("stage"), viewer: frameId("viewer"), eventBus, linkService: pdfLinkService,
-        imageResourcesPath: "/vendor/pdfjs/web/images/", imagesRightClickMinSize: 1
+        imageResourcesPath: pdfAssets + "web/images/", imagesRightClickMinSize: 1
       });
       window.PdfSelection?.attachViewer(pdfViewer);
       pdfLinkService.setViewer(pdfViewer); scrollMode = viewerModule.ScrollMode;
@@ -599,7 +600,7 @@
       // Streaming must also be disabled for disableAutoFetch to take effect.
       const task = pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: true,
         rangeChunkSize: 256 * 1024,
-        cMapUrl: "/vendor/pdfjs/cmaps/", cMapPacked: true, standardFontDataUrl: "/vendor/pdfjs/standard_fonts/", wasmUrl: "/vendor/pdfjs/wasm/" });
+        cMapUrl: pdfAssets + "cmaps/", cMapPacked: true, standardFontDataUrl: pdfAssets + "standard_fonts/", wasmUrl: pdfAssets + "wasm/" });
       pdfLoadingTask = task;
       const document = await task.promise;
       if (revision !== pdfRevision || task !== pdfLoadingTask) return document.destroy();

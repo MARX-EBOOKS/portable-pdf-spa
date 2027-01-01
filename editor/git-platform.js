@@ -23,6 +23,7 @@
   if (!reader?.read && apiOrigin.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(apiOrigin.hostname)) {
     throw new Error("Git API must use HTTPS (plain HTTP is allowed only on localhost)");
   }
+  if (document.currentScript?.hasAttribute("data-issue-only")) config.submission = "issue";
   const issueMode = config.submission === "issue";
   const token = issueMode ? "" : sessionStorage.getItem(TOKEN_KEY) || "";
   const scope = [config.provider, config.apiUrl, config.repository, config.branch, config.root, ...(config.issueRoot ? [config.issueRoot] : [])].join("|") + (issueMode ? "|issue" : "");
@@ -434,5 +435,6 @@
 
   window.MEWBackend = { api, readFile, stageFile, rawUrl, openRaw, connectEvents, submitChanges, config, issueMode, updateSubmitButton };
   document.title = `MEW · ${config.repository}`;
-  updateSubmitButton();
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", updateSubmitButton);
+  else updateSubmitButton();
 })();

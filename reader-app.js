@@ -375,8 +375,13 @@ if (settings.advanced === "edit" || (settings.advanced === "issue" && canReport)
   advanced.hidden = false;
   advanced.onclick = () => {
     if (!state.active) return;
-    const url = new URL("editor/index.html", ROOT);
-    url.searchParams.set("file", volumes[state.volume].files[state.active.page]);
+    const volume = volumes[state.volume];
+    const compare = settings.advanced === "issue" && volume.pdf;
+    const url = new URL(compare ? "editor/reader.html" : "editor/index.html", ROOT);
+    if (compare) {
+      url.searchParams.set("volume", volume.id);
+      url.searchParams.set("page", state.number);
+    } else url.searchParams.set("file", volume.files[state.active.page]);
     window.open(url, "_blank", "noopener");
   };
 }

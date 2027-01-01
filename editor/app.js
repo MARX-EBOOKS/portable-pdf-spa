@@ -2,37 +2,9 @@ const t = globalThis.MewTranslate || String.raw;
 // index.html application: documents, persistence, Monaco models and commands.
 let editor, monaco, source, previewTimer = 0, openRevision = 0, closing = false;
 const PREVIEW_DELAY = 200;
-const library = await fetch('../mew-reader.json', { cache: 'no-store' }).then(response => response.json());
-const { advanced, issueUrl, issueRoot } = library.settings;
-const pages = new Map();
-for (const book of library.volumes) {
-  for (const [page, file] of Object.entries(book.files)) pages.set(file, { book, page });
-}
-function rawUrl(path, directory = false) {
-  const name = path.split('/').map(encodeURIComponent).join('/');
-  return new URL('../' + name + (directory && name ? '/' : ''), location.href).href;
-}
-const issueMode = advanced === 'issue';
-if (issueMode) {
-  const url = new URL(issueUrl);
-  if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid Issue URL');
-  const provider = url.pathname.includes('/-/issues/new') ? 'gitlab' : 'github';
-  window.MewIssueReader = {
-    git: { provider, repository: url.pathname.replace(/\/(?:-\/)?issues\/new\/?$/, ''), branch: 'static',
-      issueUrl, issueRoot, apiUrl: url.origin },
-    rawUrl,
-    async read(path) {
-      if (!pages.has(path)) throw new Error('Unknown page');
-      const response = await fetch(rawUrl(path), { cache: 'no-store' });
-      if (!response.ok) throw new Error(response.statusText);
-      const bytes = await response.arrayBuffer();
-      const digest = await crypto.subtle.digest('SHA-256', bytes);
-      const version = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
-      return { text: new TextDecoder().decode(bytes), version };
-    }
-  };
-  await import('./git-platform.js');
-}
+import { library, pages, rawUrl, issueMode } from './library.js';
+await import('./ui.js');
+const { issueRoot } = library.settings;
 const ui = window.MewEditorUI;
 if (!ui) throw new Error(t`MewEditorUI 未载入`);
 const { byId, notify } = ui;

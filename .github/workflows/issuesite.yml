@@ -38,7 +38,7 @@ jobs:
           for dir in MEW_BRIEF/[0-9]*/; do
             volumes+=(-v "$(basename "$dir")")
           done
-          python server-advanced.py -c MEW_BRIEF/.mew-reader.json "${volumes[@]}" --export --issue-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new"
+          python server-advanced.py -c MEW_BRIEF/.mew-reader.json "${volumes[@]}" --export --no-pdf --issue-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new"
       - name: 上传构建产物（供后续部署使用）
         uses: actions/upload-pages-artifact@v3
         with:
@@ -48,7 +48,7 @@ jobs:
   deploy:
     environment:
       name: issue-pages
-      url: ${{ vars.ISSUE_DOMAIN || steps.deployment.outputs.page_url }}
+      url: ${{ vars.ISSUE_DOMAIN }}
     runs-on: ubuntu-latest
     needs: build                         # 等待 build 任务成功完成
     steps:
