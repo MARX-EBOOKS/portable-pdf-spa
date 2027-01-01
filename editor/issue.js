@@ -104,22 +104,18 @@ export function applyPatch(path, text, hunks) {
   return output.join('').replaceAll('\n', text.includes('\r\n') ? '\r\n' : '\n');
 }
 
-function previewHunk({ start, old, next }, rows) {
+function previewHunk({ start, old, next }) {
   const pre = document.createElement('pre');
   let first = 0;
   while (first < old.length && old[first] === next[first]) first++;
-  const line = `L${start + first + 1}`;
-  pre.append(line + '  ');
-  rows?.push(line);
+  pre.append(`L${start + first + 1}  `);
   const parts = localTextDiff(old.join(''), next.join(''), true, 1024, false).parts;
   for (const [i, part] of parts.entries()) {
     if (!part.changed) {
       const chars = Array.from(part.html);
       const left = i ? 32 : 0, right = i < parts.length - 1 ? 32 : 0;
-      const context = chars.length <= left + right ? part.html :
-        chars.slice(0, left).join('') + '…' + chars.slice(chars.length - right).join('');
-      pre.append(context);
-      rows?.push('  ' + context.replaceAll('\n', '↵'));
+      pre.append(chars.length <= left + right ? part.html :
+        chars.slice(0, left).join('') + '…' + chars.slice(chars.length - right).join(''));
       continue;
     }
     for (const [tag, value] of [['del', part.html], ['ins', part.pdf]]) {
@@ -127,10 +123,23 @@ function previewHunk({ start, old, next }, rows) {
       const mark = document.createElement(tag);
       mark.textContent = value.replaceAll('\n', '↵\n');
       pre.append(mark);
-      rows?.push((tag === 'del' ? '- ' : '+ ') + value.replaceAll(' ', '·').replaceAll('\t', '⇥').replaceAll('\n', '↵'));
     }
   }
   return pre;
+}
+
+// Keep source HTML and Markdown literal while allowing the paragraph to wrap.
+function issueMarkdown(block, gitlab) {
+  return Array.from(block.childNodes, node => {
+    const tag = node.localName;
+    let text = node.textContent;
+    if (tag) text = text.replaceAll(' ', '·').replaceAll('\t', '⇥');
+    text = text.replace(/[&<>\\`*_~[\]{}$|]/g, c => `&#${c.charCodeAt(0)};`).replaceAll('\n', '<br>');
+    if (block.localName === 'strong') return `<strong>${text}</strong>`;
+    if (!tag) return text;
+    if (gitlab) return tag === 'ins' ? `{+${text}+}` : `{-${text}-}`;
+    return `<${tag}><code>${text}</code></${tag}>`;
+  }).join('');
 }
 
 const field = name => document.getElementById('issue' + name);
@@ -155,10 +164,10 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
     label.append(box, draft.path);
     files.append(label);
   }
-  const github = config.provider === 'github';
+  const gitlab = config.provider === 'gitlab';
   const host = config.apiUrl === 'https://api.github.com' ? 'https://github.com' : config.apiUrl.replace(/\/api\/v[34]$/, '');
   const repo = config.repository.split('/').map(encodeURIComponent).join('/');
-  const url = new URL(config.issueUrl || host + '/' + repo + (github ? '/issues/new' : '/-/work_items/new'));
+  const url = new URL(config.issueUrl || host + '/' + repo + (gitlab ? '/-/work_items/new' : '/issues/new'));
   const title = field('Title'), note = field('Note'), preview = field('Preview');
   const changes = field('Changes');
   let patch, info, automaticTitle = '', generation = 0;
@@ -187,19 +196,15 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
       if (generation !== revision || files.onchange !== choose || !dialog.open) return;
       patch = selection.map(d => d.patch).join('');
       if (!patch) throw new Error(t`没有可提交的差异`);
-      const rows = [];
       for (const [path, hunks] of parsePatch(patch)) {
         const heading = document.createElement('strong');
         heading.textContent = path;
-        rows.push(path);
-        changes.append(heading, ...hunks.map(hunk => previewHunk(hunk, rows)));
+        changes.append(heading, ...hunks.map(previewHunk));
       }
       const bases = selection.map(d => `- ${d.path} @ ${d.baseVersion}`).join('\n');
       info = config.issueUrl ? `${config.repository} /${config.issueRoot}\n${bases}` :
         `${config.repository}@${config.branch} /${config.root}\n${bases}`;
-      const diff = rows.join('\n');
-      const fence = '`'.repeat(Math.max(3, ...Array.from(diff.matchAll(/`{3,}/g), m => m[0].length + 1)));
-      info += `\n\n${fence}diff\n${diff}\n${fence}`;
+      info += '\n\n' + Array.from(changes.children, block => issueMarkdown(block, gitlab)).join('\n\n');
       // Keep the exact unified patch for import without rendering the lines twice.
       const bytes = new TextEncoder().encode(patch);
       info += '\n\n<!-- mew-patch ' + btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) + ' -->';
@@ -219,8 +224,8 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
     if (field('Copy').disabled) return;
     const body = `${info}\n\n${note.value}`;
     preview.value = body;
-    url.searchParams.set(github ? 'title' : 'issue[title]', title.value);
-    const key = github ? 'body' : 'issue[description]';
+    url.searchParams.set(gitlab ? 'issue[title]' : 'title', title.value);
+    const key = gitlab ? 'issue[description]' : 'body';
     const attach = body.length > 60000;
     if (!attach) url.searchParams.set(key, body);
     const long = attach || url.href.length > 7500;
