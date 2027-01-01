@@ -104,18 +104,22 @@ export function applyPatch(path, text, hunks) {
   return output.join('').replaceAll('\n', text.includes('\r\n') ? '\r\n' : '\n');
 }
 
-function previewHunk({ start, old, next }) {
+function previewHunk({ start, old, next }, rows) {
   const pre = document.createElement('pre');
   let first = 0;
   while (first < old.length && old[first] === next[first]) first++;
-  pre.append(`L${start + first + 1}  `);
+  const line = `L${start + first + 1}`;
+  pre.append(line + '  ');
+  rows?.push(line);
   const parts = localTextDiff(old.join(''), next.join(''), true, 1024, false).parts;
   for (const [i, part] of parts.entries()) {
     if (!part.changed) {
       const chars = Array.from(part.html);
       const left = i ? 32 : 0, right = i < parts.length - 1 ? 32 : 0;
-      pre.append(chars.length <= left + right ? part.html :
-        chars.slice(0, left).join('') + '…' + chars.slice(chars.length - right).join(''));
+      const context = chars.length <= left + right ? part.html :
+        chars.slice(0, left).join('') + '…' + chars.slice(chars.length - right).join('');
+      pre.append(context);
+      rows?.push('  ' + context.replaceAll('\n', '↵'));
       continue;
     }
     for (const [tag, value] of [['del', part.html], ['ins', part.pdf]]) {
@@ -123,6 +127,7 @@ function previewHunk({ start, old, next }) {
       const mark = document.createElement(tag);
       mark.textContent = value.replaceAll('\n', '↵\n');
       pre.append(mark);
+      rows?.push((tag === 'del' ? '- ' : '+ ') + value.replaceAll(' ', '·').replaceAll('\t', '⇥').replaceAll('\n', '↵'));
     }
   }
   return pre;
@@ -182,15 +187,19 @@ export async function submitIssue(config, drafts, activePath, verify, discard) {
       if (generation !== revision || files.onchange !== choose || !dialog.open) return;
       patch = selection.map(d => d.patch).join('');
       if (!patch) throw new Error(t`没有可提交的差异`);
+      const rows = [];
       for (const [path, hunks] of parsePatch(patch)) {
         const heading = document.createElement('strong');
         heading.textContent = path;
-        changes.append(heading, ...hunks.map(previewHunk));
+        rows.push(path);
+        changes.append(heading, ...hunks.map(hunk => previewHunk(hunk, rows)));
       }
       const bases = selection.map(d => `- ${d.path} @ ${d.baseVersion}`).join('\n');
       info = config.issueUrl ? `${config.repository} /${config.issueRoot}\n${bases}` :
         `${config.repository}@${config.branch} /${config.root}\n${bases}`;
-      info += '\n\n' + Array.from(changes.children, el => el.outerHTML.replaceAll('\n', '<br>')).join('\n\n');
+      const diff = rows.join('\n');
+      const fence = '`'.repeat(Math.max(3, ...Array.from(diff.matchAll(/`{3,}/g), m => m[0].length + 1)));
+      info += `\n\n${fence}diff\n${diff}\n${fence}`;
       // Keep the exact unified patch for import without rendering the lines twice.
       const bytes = new TextEncoder().encode(patch);
       info += '\n\n<!-- mew-patch ' + btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) + ' -->';
