@@ -322,7 +322,7 @@
     const drafts = await allDrafts();
     if (!drafts.length) return alert(issueMode ? t`暂无修改，请先编辑文件。` : t`没有已暂存的修改。先编辑文件并点击 Save。`);
     if (issueMode) {
-      return (await import("./issue.js")).submitIssue(config, drafts, activePath,
+      return (await import("./issue.js?inline=1")).submitIssue(config, drafts, activePath,
         draft => verifyDrafts([draft], providerRead), async selection => {
           await draftOperation("discard", selection);
           await updateSubmitButton();

@@ -132,9 +132,9 @@ function previewHunk({ start, old, next }) {
 function issueMarkdown(block, gitlab) {
   return Array.from(block.childNodes, node => {
     const tag = node.localName;
-    let text = node.textContent;
+    let text = node.textContent.replaceAll('\n', tag ? '' : ' ');
     if (tag) text = text.replaceAll(' ', '·').replaceAll('\t', '⇥');
-    text = text.replace(/[&<>\\`*_~[\]{}$|]/g, c => `&#${c.charCodeAt(0)};`).replaceAll('\n', '<br>');
+    text = text.replace(/[&<>\\`*_~[\]{}$|]/g, c => `&#${c.charCodeAt(0)};`);
     if (block.localName === 'strong') return `<strong>${text}</strong>`;
     if (!tag) return text;
     if (gitlab) return tag === 'ins' ? `{+${text}+}` : `{-${text}-}`;
